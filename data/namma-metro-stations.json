@@ -1,0 +1,1066 @@
+{
+ "license": "ODbL 1.0. Derived from OpenStreetMap data, (c) OpenStreetMap contributors. Times derived from BMRCL timetables via bmrcl-gtfs.",
+ "generated": "2026-11-27",
+ "network_as_of": "2026-11-14",
+ "stations": [
+  {
+   "id": "challaghatta",
+   "name": "Challaghatta",
+   "name_kn": "ಚಲ್ಲಘಟ್ಟ",
+   "lat": 12.89733,
+   "lon": 77.461218,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-10-09"
+  },
+  {
+   "id": "kengeri",
+   "name": "Kengeri",
+   "name_kn": "ಕೆಂಗೇರಿ",
+   "lat": 12.907993,
+   "lon": 77.476524,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "id": "kengeri-bus-terminal",
+   "name": "Kengeri Bus Terminal",
+   "name_kn": "ಕೆಂಗೇರಿ ಬಸ್ ಟರ್ಮಿನಲ್",
+   "lat": 12.91481,
+   "lon": 77.487763,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "id": "pattanagere",
+   "name": "Pattanagere",
+   "name_kn": "ಪಟ್ಟಣಗೆರೆ",
+   "lat": 12.924314,
+   "lon": 77.498267,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "id": "jnanabharathi",
+   "name": "Jnanabharathi",
+   "name_kn": "ಜ್ಞಾನ ಭಾರತಿ",
+   "lat": 12.935439,
+   "lon": 77.512166,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "id": "rr-nagar",
+   "name": "Rajarajeshwari Nagar",
+   "name_kn": "ರಾಜರಾಜೇಶ್ವರಿ ನಗರ",
+   "lat": 12.936674,
+   "lon": 77.519659,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "id": "nayandahalli",
+   "name": "Pantharapalya - Nayandahalli",
+   "name_kn": "ಪಂತರಪಾಳ್ಯ - ನಾಯಂಡಹಳ್ಳಿ",
+   "lat": 12.941683,
+   "lon": 77.525104,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "id": "mysuru-road",
+   "name": "Mysuru Road",
+   "name_kn": "ಮೈಸೂರು ರಸ್ತೆ",
+   "lat": 12.946703,
+   "lon": 77.53007,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "id": "deepanjali-nagar",
+   "name": "Deepanjali Nagar",
+   "name_kn": "ದೀಪಾಂಜಲಿ ನಗರ",
+   "lat": 12.952033,
+   "lon": 77.536996,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "id": "attiguppe",
+   "name": "Attiguppe",
+   "name_kn": "ಅತ್ತಿಗುಪ್ಪೆ",
+   "lat": 12.961875,
+   "lon": 77.533551,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "id": "vijayanagar",
+   "name": "Vijayanagar",
+   "name_kn": "ವಿಜಯನಗರ",
+   "lat": 12.970954,
+   "lon": 77.537385,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "id": "hosahalli",
+   "name": "Sri Balagangadharanatha Swamiji Stn., Hosahalli",
+   "name_kn": "ಶ್ರೀ ಬಾಲಗಂಗಾಧರನಾಥ ಸ್ವಾಮೀಜಿ ನಿಲ್ದಾಣ, ಹೊಸಹಳ್ಳಿ",
+   "lat": 12.974218,
+   "lon": 77.545618,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "id": "magadi-road",
+   "name": "Magadi Road",
+   "name_kn": "ಮಾಗಡಿ ರಸ್ತೆ",
+   "lat": 12.975653,
+   "lon": 77.555355,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "id": "ksr-railway-station",
+   "name": "Krantivira Sangolli Rayanna Railway Station",
+   "name_kn": "ಕ್ರಾಂತಿವೀರ ಸಂಗೊಳ್ಳಿ ರಾಯಣ್ಣ ರೈಲು ನಿಲ್ದಾಣ",
+   "lat": 12.975903,
+   "lon": 77.565374,
+   "lines": [
+    "Purple"
+   ],
+   "underground": true,
+   "opened": "2016-04-30"
+  },
+  {
+   "id": "majestic",
+   "name": "Nadaprabhu Kempegowda Station, Majestic",
+   "name_kn": "ನಾಡಪ್ರಭು ಕೆಂಪೇಗೌಡ ನಿಲ್ದಾಣ, ಮೆಜೆಸ್ಟಿಕ್",
+   "lat": 12.975408,
+   "lon": 77.573064,
+   "lines": [
+    "Purple",
+    "Green"
+   ],
+   "underground": true,
+   "opened": "2016-04-30"
+  },
+  {
+   "id": "central-college",
+   "name": "Sir M. Visvesvaraya Stn., Central College",
+   "name_kn": "ಸರ್ ಎಂ. ವಿಶ್ವೇಶ್ವರಯ್ಯ ನಿಲ್ದಾಣ, ಸೆಂಟ್ರಲ್ ಕಾಲೇಜು",
+   "lat": 12.97454,
+   "lon": 77.584209,
+   "lines": [
+    "Purple"
+   ],
+   "underground": true,
+   "opened": "2016-04-30"
+  },
+  {
+   "id": "vidhana-soudha",
+   "name": "Dr. B. R. Ambedkar Station, Vidhana Soudha",
+   "name_kn": "ಡಾ. ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್ ನಿಲ್ದಾಣ, ವಿಧಾನ ಸೌಧ",
+   "lat": 12.978996,
+   "lon": 77.591831,
+   "lines": [
+    "Purple"
+   ],
+   "underground": true,
+   "opened": "2016-04-30"
+  },
+  {
+   "id": "cubbon-park",
+   "name": "Cubbon Park",
+   "name_kn": "ಕಬ್ಬನ್ ಪಾರ್ಕ್",
+   "lat": 12.980979,
+   "lon": 77.597576,
+   "lines": [
+    "Purple"
+   ],
+   "underground": true,
+   "opened": "2016-04-30"
+  },
+  {
+   "id": "mg-road",
+   "name": "Mahatma Gandhi Road",
+   "name_kn": "ಮಹಾತ್ಮ ಗಾಂಧಿ ರಸ್ತೆ",
+   "lat": 12.975429,
+   "lon": 77.607265,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "id": "trinity",
+   "name": "Trinity",
+   "name_kn": "ಟ್ರಿನಿಟಿ",
+   "lat": 12.973039,
+   "lon": 77.617024,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "id": "halasuru",
+   "name": "Halasuru",
+   "name_kn": "ಹಲಸೂರು",
+   "lat": 12.976517,
+   "lon": 77.626667,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "id": "indiranagar",
+   "name": "Indiranagar",
+   "name_kn": "ಇಂದಿರಾನಗರ",
+   "lat": 12.978353,
+   "lon": 77.638658,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "id": "sv-road",
+   "name": "Swami Vivekananda Road",
+   "name_kn": "ಸ್ವಾಮಿ ವಿವೇಕಾನಂದ ರಸ್ತೆ",
+   "lat": 12.985954,
+   "lon": 77.64489,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "id": "baiyappanahalli",
+   "name": "Baiyappanahalli",
+   "name_kn": "ಬೈಯಪ್ಪನಹಳ್ಳಿ",
+   "lat": 12.990714,
+   "lon": 77.652373,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "id": "benniganahalli",
+   "name": "Benniganahalli",
+   "name_kn": "ಬೆನ್ನಿಗಾನಹಳ್ಳಿ",
+   "lat": 12.996536,
+   "lon": 77.668458,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-10-09"
+  },
+  {
+   "id": "k-r-pura",
+   "name": "Krishnarajapura (K.R. Pura)",
+   "name_kn": "ಕೃಷ್ಣರಾಜಪುರ (ಕೆ.ಆರ್.ಪುರ)",
+   "lat": 12.99994,
+   "lon": 77.67791,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "singayyanapalya",
+   "name": "Singayyanapalya",
+   "name_kn": "ಸಿಂಗಯ್ಯನಪಾಳ್ಯ",
+   "lat": 12.996454,
+   "lon": 77.693046,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "garudacharpalya",
+   "name": "Garudacharpalya",
+   "name_kn": "ಗರುಡಾಚಾರ್ ಪಾಳ್ಯ",
+   "lat": 12.99334,
+   "lon": 77.704112,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "hoodi",
+   "name": "Hoodi",
+   "name_kn": "ಹೂಡಿ",
+   "lat": 12.988545,
+   "lon": 77.710926,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "seetharampalya",
+   "name": "Seetharampalya",
+   "name_kn": "ಸೀತಾರಾಮ ಪಾಳ್ಯ",
+   "lat": 12.980531,
+   "lon": 77.708895,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "kundalahalli",
+   "name": "Kundalahalli",
+   "name_kn": "ಕುಂದಲಹಳ್ಳಿ",
+   "lat": 12.977526,
+   "lon": 77.716083,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "nallurhalli",
+   "name": "Nallurhalli",
+   "name_kn": "ನಲ್ಲೂರಹಳ್ಳಿ",
+   "lat": 12.976575,
+   "lon": 77.725346,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "sathya-sai-hospital",
+   "name": "Sri Sathya Sai Hospital",
+   "name_kn": "ಶ್ರೀ ಸತ್ಯ ಸಾಯಿ ಆಸ್ಪತ್ರೆ",
+   "lat": 12.981715,
+   "lon": 77.727663,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "pattandur-agrahara",
+   "name": "Pattandur Agrahara",
+   "name_kn": "ಪಟ್ಟಂದೂರು ಅಗ್ರಹಾರ",
+   "lat": 12.987637,
+   "lon": 77.738354,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "kadugodi-tree-park",
+   "name": "Kadugodi Tree Park",
+   "name_kn": "ಕಾಡುಗೋಡಿ ಟ್ರೀ ಪಾರ್ಕ್",
+   "lat": 12.985481,
+   "lon": 77.747537,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "hopefarm-channasandra",
+   "name": "Hopefarm Channasandra",
+   "name_kn": "ಹೋಪ್ ಫಾರ್ಮ್ ಚನ್ನಸಂದ್ರ",
+   "lat": 12.987534,
+   "lon": 77.753965,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "whitefield",
+   "name": "Whitefield (Kadugodi)",
+   "name_kn": "ವೈಟ್‌ಫೀಲ್ಡ್ (ಕಾಡುಗೋಡಿ)",
+   "lat": 12.995964,
+   "lon": 77.757976,
+   "lines": [
+    "Purple"
+   ],
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "id": "madavara",
+   "name": "Madavara",
+   "name_kn": "ಮದವರ",
+   "lat": 13.057436,
+   "lon": 77.472808,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2024-11-07"
+  },
+  {
+   "id": "chikkabidarakallu",
+   "name": "Chikkabidarakallu",
+   "name_kn": "ಚಿಕ್ಕಬಿದರಕಲ್ಲು",
+   "lat": 13.052385,
+   "lon": 77.487922,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2024-11-07"
+  },
+  {
+   "id": "manjunath-nagar",
+   "name": "Manjunath Nagar",
+   "name_kn": "ಮಂಜುನಾಥನಗರ",
+   "lat": 13.050112,
+   "lon": 77.494453,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2024-11-07"
+  },
+  {
+   "id": "nagasandra",
+   "name": "Nagasandra",
+   "name_kn": "ನಾಗಸಂದ್ರ",
+   "lat": 13.047978,
+   "lon": 77.500147,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2015-05-01"
+  },
+  {
+   "id": "dasarahalli",
+   "name": "Dasarahalli",
+   "name_kn": "ದಾಸರಹಳ್ಳಿ",
+   "lat": 13.043296,
+   "lon": 77.512563,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2015-05-01"
+  },
+  {
+   "id": "jalahalli",
+   "name": "Jalahalli",
+   "name_kn": "ಜಾಲಹಳ್ಳಿ",
+   "lat": 13.039444,
+   "lon": 77.519763,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2015-05-01"
+  },
+  {
+   "id": "peenya-industry",
+   "name": "Peenya Industry",
+   "name_kn": "ಪೀಣ್ಯ ಕೈಗಾರಿಕ",
+   "lat": 13.036343,
+   "lon": 77.525528,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "id": "peenya",
+   "name": "Peenya",
+   "name_kn": "ಪೀಣ್ಯ",
+   "lat": 13.033051,
+   "lon": 77.533223,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "id": "goraguntepalya",
+   "name": "Goraguntepalya",
+   "name_kn": "ಗೊರಗುಂಟೆಪಾಳ್ಯ",
+   "lat": 13.028247,
+   "lon": 77.541192,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "id": "yeshwanthpur",
+   "name": "Yeshwanthpur",
+   "name_kn": "ಯಶ್ವಂತಪುರ",
+   "lat": 13.023369,
+   "lon": 77.549748,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "id": "sandal-soap-factory",
+   "name": "Sandal Soap Factory",
+   "name_kn": "ಸಾಂಡಲ್ ಸೋಪ್ ಕಾರ್ಖಾನೆ",
+   "lat": 13.014718,
+   "lon": 77.554028,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "id": "mahalakshmi",
+   "name": "Mahalakshmi",
+   "name_kn": "ಮಹಾಲಕ್ಷ್ಮಿ",
+   "lat": 13.008071,
+   "lon": 77.548824,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "id": "rajajinagar",
+   "name": "Rajajinagar",
+   "name_kn": "ರಾಜಾಜಿನಗರ",
+   "lat": 13.000536,
+   "lon": 77.5497,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "id": "kuvempu-road",
+   "name": "Mahakavi Kuvempu Road",
+   "name_kn": "ಮಹಾಕವಿ ಕುವೆಂಪು ರಸ್ತೆ",
+   "lat": 12.998524,
+   "lon": 77.556879,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "id": "srirampura",
+   "name": "Srirampura",
+   "name_kn": "ಶ್ರೀರಾಮಪುರ",
+   "lat": 12.996541,
+   "lon": 77.563311,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "id": "sampige-road",
+   "name": "Mantri Square Sampige Road",
+   "name_kn": "ಮಂತ್ರಿ ಸ್ಕ್ವೇರ್ ಸಂಪಿಗೆ ರಸ್ತೆ",
+   "lat": 12.990475,
+   "lon": 77.570762,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "id": "chickpete",
+   "name": "Chickpete",
+   "name_kn": "ಚಿಕ್ಕಪೇಟೆ",
+   "lat": 12.966924,
+   "lon": 77.574574,
+   "lines": [
+    "Green"
+   ],
+   "underground": true,
+   "opened": "2017-06-18"
+  },
+  {
+   "id": "kr-market",
+   "name": "Krishna Rajendra Market",
+   "name_kn": "ಕೃಷ್ಣರಾಜೇಂದ್ರ ಮಾರುಕಟ್ಟೆ",
+   "lat": 12.96089,
+   "lon": 77.574682,
+   "lines": [
+    "Green"
+   ],
+   "underground": true,
+   "opened": "2017-06-18"
+  },
+  {
+   "id": "national-college",
+   "name": "National College",
+   "name_kn": "ರಾಷ್ಟ್ರೀಯ ಕಾಲೇಜು",
+   "lat": 12.950526,
+   "lon": 77.573712,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "id": "lalbagh",
+   "name": "Lalbagh",
+   "name_kn": "ಲಾಲ್ ಬಾಗ್",
+   "lat": 12.946535,
+   "lon": 77.580038,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "id": "south-end-circle",
+   "name": "South End Circle",
+   "name_kn": "ತಿ.ನಂ.ಶ್ರೀ ವೃತ್ತ",
+   "lat": 12.938262,
+   "lon": 77.580077,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "id": "jayanagar",
+   "name": "Jayanagar",
+   "name_kn": "ಜಯನಗರ",
+   "lat": 12.929507,
+   "lon": 77.580165,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "id": "rv-road",
+   "name": "Rashtreeya Vidyalaya Road",
+   "name_kn": "ರಾಷ್ಟ್ರೀಯ ವಿದ್ಯಾಲಯ ರಸ್ತೆ",
+   "lat": 12.920959,
+   "lon": 77.580194,
+   "lines": [
+    "Green",
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "id": "banashankari",
+   "name": "Banashankari",
+   "name_kn": "ಬನಶಂಕರಿ",
+   "lat": 12.915219,
+   "lon": 77.573621,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "id": "jp-nagar",
+   "name": "Jaya Prakash Nagar",
+   "name_kn": "ಜಯಪ್ರಕಾಶ ನಾರಾಯಣ ನಗರ",
+   "lat": 12.907481,
+   "lon": 77.573149,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "id": "yelachenahalli",
+   "name": "Yelachenahalli",
+   "name_kn": "ಯಲಚೇನಹಳ್ಳಿ",
+   "lat": 12.896036,
+   "lon": 77.57014,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "id": "konanakunte-cross",
+   "name": "Konanakunte Cross",
+   "name_kn": "ಕೋಣನಕುಂಟೆ ಕ್ರಾಸ್",
+   "lat": 12.888943,
+   "lon": 77.562701,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2021-01-15"
+  },
+  {
+   "id": "doddakallasandra",
+   "name": "Doddakallasandra",
+   "name_kn": "ದೊಡ್ಡಕಲ್ಲಸಂದ್ರ",
+   "lat": 12.884624,
+   "lon": 77.55278,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2021-01-15"
+  },
+  {
+   "id": "vajarahalli",
+   "name": "Vajarahalli",
+   "name_kn": "ವಾಜರಹಳ್ಳಿ",
+   "lat": 12.877522,
+   "lon": 77.544807,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2021-01-15"
+  },
+  {
+   "id": "thalaghattapura",
+   "name": "Thalaghattapura",
+   "name_kn": "ತಲಘಟ್ಟಪುರ",
+   "lat": 12.871392,
+   "lon": 77.538419,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2021-01-15"
+  },
+  {
+   "id": "silk-institute",
+   "name": "Silk Institute",
+   "name_kn": "ರೇಷ್ಮೆ ಸಂಸ್ಥೆ",
+   "lat": 12.861666,
+   "lon": 77.529953,
+   "lines": [
+    "Green"
+   ],
+   "underground": false,
+   "opened": "2021-01-15"
+  },
+  {
+   "id": "ragigudda",
+   "name": "Ragigudda",
+   "name_kn": "ರಾಗಿಗುಡ್ಡ",
+   "lat": 12.917089,
+   "lon": 77.588698,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "jayadeva-hospital",
+   "name": "Jayadeva Hospital",
+   "name_kn": "ಜಯದೇವ ಆಸ್ಪತ್ರೆ",
+   "lat": 12.91692,
+   "lon": 77.600194,
+   "lines": [
+    "Yellow",
+    "Pink"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "btm-layout",
+   "name": "BTM Layout",
+   "name_kn": "ಬಿಟಿಎಂ ಬಡಾವಣೆ",
+   "lat": 12.916598,
+   "lon": 77.608622,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "silk-board",
+   "name": "Central Silk Board",
+   "name_kn": "ಸೆಂಟ್ರಲ್ ಸಿಲ್ಕ್ ಬೋರ್ಡ್",
+   "lat": 12.916734,
+   "lon": 77.621026,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "bommanahalli",
+   "name": "Bommanahalli",
+   "name_kn": "ಬೊಮ್ಮನಹಳ್ಳಿ",
+   "lat": 12.910304,
+   "lon": 77.626704,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "hongasandra",
+   "name": "Hongasandra",
+   "name_kn": "ಹೊಂಗಸಂದ್ರ",
+   "lat": 12.901332,
+   "lon": 77.632242,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "kudlu-gate",
+   "name": "Kudlu Gate",
+   "name_kn": "ಕುಡ್ಲು ಗೇಟ್",
+   "lat": 12.889561,
+   "lon": 77.63947,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "singasandra",
+   "name": "Singasandra",
+   "name_kn": "ಸಿಂಗಸಂದ್ರ",
+   "lat": 12.880432,
+   "lon": 77.645107,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "hosa-road",
+   "name": "Hosa Road",
+   "name_kn": "ಹೊಸ ರಸ್ತೆ",
+   "lat": 12.8704,
+   "lon": 77.652746,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "beratena-agrahara",
+   "name": "Beratena Agrahara",
+   "name_kn": "ಬೆರಟೇನ ಅಗ್ರಹಾರ",
+   "lat": 12.863566,
+   "lon": 77.658196,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "electronic-city",
+   "name": "Electronic City",
+   "name_kn": "ಎಲೆಕ್ಟ್ರಾನಿಕ್ ಸಿಟಿ",
+   "lat": 12.856279,
+   "lon": 77.663735,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "konappana-agrahara",
+   "name": "Infosys Foundation Konappana Agrahara",
+   "name_kn": "ಇನ್ಫೋಸಿಸ್ ಫೌಂಡೇಶನ್ ಕೊನಪ್ಪನ ಅಗ್ರಹಾರ",
+   "lat": 12.846089,
+   "lon": 77.671452,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "huskur-road",
+   "name": "Huskur Road",
+   "name_kn": "ಹುಸ್ಕೂರು ರಸ್ತೆ",
+   "lat": 12.838717,
+   "lon": 77.677734,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "hebbagodi",
+   "name": "Biocon Hebbagodi",
+   "name_kn": "ಬಯೋಕಾನ್ ಹೆಬ್ಬಗೋಡಿ",
+   "lat": 12.828587,
+   "lon": 77.68155,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "bommasandra",
+   "name": "Delta Electronics Bommasandra",
+   "name_kn": "ಡೆಲ್ಟಾ ಎಲೆಕ್ಟ್ರಾನಿಕ್ಸ್ ಬೊಮ್ಮಸಂದ್ರ",
+   "lat": 12.819088,
+   "lon": 77.688657,
+   "lines": [
+    "Yellow"
+   ],
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "id": "kalena-agrahara",
+   "name": "Kalena Agrahara",
+   "name_kn": "ಕಾಳೇನ ಅಗ್ರಹಾರ",
+   "lat": 12.871946,
+   "lon": 77.59383,
+   "lines": [
+    "Pink"
+   ],
+   "underground": false,
+   "opened": "2026-11-14"
+  },
+  {
+   "id": "hulimavu",
+   "name": "Hulimavu",
+   "name_kn": "ಹುಳಿಮಾವು",
+   "lat": 12.881364,
+   "lon": 77.595927,
+   "lines": [
+    "Pink"
+   ],
+   "underground": false,
+   "opened": "2026-11-14"
+  },
+  {
+   "id": "iimb",
+   "name": "Bilekahalli–IIMB",
+   "name_kn": "ಬಿಳೇಕಹಳ್ಳಿ ಐಐಎಂ-ಬಿ",
+   "lat": 12.89601,
+   "lon": 77.599642,
+   "lines": [
+    "Pink"
+   ],
+   "underground": false,
+   "opened": "2026-11-14"
+  },
+  {
+   "id": "n-s-palya",
+   "name": "N.S. Palya–J.P. Nagar 4th Phase",
+   "name_kn": "ಎನ್ ಎಸ್ ಪಾಳ್ಯ",
+   "lat": 12.910273,
+   "lon": 77.600098,
+   "lines": [
+    "Pink"
+   ],
+   "underground": false,
+   "opened": "2026-11-14"
+  },
+  {
+   "id": "s-g-palya",
+   "name": "Suddaguntepalya (S.G. Palya)",
+   "name_kn": "ಸುದ್ದಗುಂಟೆಪಾಳ್ಯ",
+   "lat": 12.929862,
+   "lon": 77.600534,
+   "lines": [
+    "Pink"
+   ],
+   "underground": false,
+   "opened": "2026-11-14"
+  }
+ ]
+}

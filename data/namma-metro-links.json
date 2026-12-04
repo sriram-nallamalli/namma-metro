@@ -1,0 +1,790 @@
+{
+ "license": "ODbL 1.0. Derived from OpenStreetMap data, (c) OpenStreetMap contributors. Times derived from BMRCL timetables via bmrcl-gtfs.",
+ "generated": "2026-11-27",
+ "network_as_of": "2026-11-14",
+ "links": [
+  {
+   "from_id": "challaghatta",
+   "to_id": "kengeri",
+   "line": "Purple",
+   "km": 2.077,
+   "minutes": 3.48,
+   "underground": false,
+   "opened": "2023-10-09"
+  },
+  {
+   "from_id": "kengeri",
+   "to_id": "kengeri-bus-terminal",
+   "line": "Purple",
+   "km": 1.533,
+   "minutes": 2.67,
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "from_id": "kengeri-bus-terminal",
+   "to_id": "pattanagere",
+   "line": "Purple",
+   "km": 1.586,
+   "minutes": 2.83,
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "from_id": "pattanagere",
+   "to_id": "jnanabharathi",
+   "line": "Purple",
+   "km": 1.978,
+   "minutes": 3.4,
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "from_id": "jnanabharathi",
+   "to_id": "rr-nagar",
+   "line": "Purple",
+   "km": 0.833,
+   "minutes": 1.77,
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "from_id": "rr-nagar",
+   "to_id": "nayandahalli",
+   "line": "Purple",
+   "km": 0.83,
+   "minutes": 1.8,
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "from_id": "nayandahalli",
+   "to_id": "mysuru-road",
+   "line": "Purple",
+   "km": 0.792,
+   "minutes": 1.75,
+   "underground": false,
+   "opened": "2021-08-30"
+  },
+  {
+   "from_id": "mysuru-road",
+   "to_id": "deepanjali-nagar",
+   "line": "Purple",
+   "km": 1.097,
+   "minutes": 1.98,
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "from_id": "deepanjali-nagar",
+   "to_id": "attiguppe",
+   "line": "Purple",
+   "km": 1.219,
+   "minutes": 2.27,
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "from_id": "attiguppe",
+   "to_id": "vijayanagar",
+   "line": "Purple",
+   "km": 1.093,
+   "minutes": 2.18,
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "from_id": "vijayanagar",
+   "to_id": "hosahalli",
+   "line": "Purple",
+   "km": 1.045,
+   "minutes": 2.0,
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "from_id": "hosahalli",
+   "to_id": "magadi-road",
+   "line": "Purple",
+   "km": 1.14,
+   "minutes": 2.15,
+   "underground": false,
+   "opened": "2015-11-16"
+  },
+  {
+   "from_id": "magadi-road",
+   "to_id": "ksr-railway-station",
+   "line": "Purple",
+   "km": 1.089,
+   "minutes": 2.17,
+   "underground": false,
+   "opened": "2016-04-30"
+  },
+  {
+   "from_id": "ksr-railway-station",
+   "to_id": "majestic",
+   "line": "Purple",
+   "km": 0.838,
+   "minutes": 1.92,
+   "underground": true,
+   "opened": "2016-04-30"
+  },
+  {
+   "from_id": "majestic",
+   "to_id": "central-college",
+   "line": "Purple",
+   "km": 1.307,
+   "minutes": 2.38,
+   "underground": true,
+   "opened": "2016-04-30"
+  },
+  {
+   "from_id": "central-college",
+   "to_id": "vidhana-soudha",
+   "line": "Purple",
+   "km": 0.975,
+   "minutes": 1.97,
+   "underground": true,
+   "opened": "2016-04-30"
+  },
+  {
+   "from_id": "vidhana-soudha",
+   "to_id": "cubbon-park",
+   "line": "Purple",
+   "km": 0.752,
+   "minutes": 1.62,
+   "underground": true,
+   "opened": "2016-04-30"
+  },
+  {
+   "from_id": "cubbon-park",
+   "to_id": "mg-road",
+   "line": "Purple",
+   "km": 1.306,
+   "minutes": 2.28,
+   "underground": true,
+   "opened": "2016-04-30"
+  },
+  {
+   "from_id": "mg-road",
+   "to_id": "trinity",
+   "line": "Purple",
+   "km": 1.091,
+   "minutes": 2.25,
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "from_id": "trinity",
+   "to_id": "halasuru",
+   "line": "Purple",
+   "km": 1.191,
+   "minutes": 2.22,
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "from_id": "halasuru",
+   "to_id": "indiranagar",
+   "line": "Purple",
+   "km": 1.391,
+   "minutes": 2.48,
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "from_id": "indiranagar",
+   "to_id": "sv-road",
+   "line": "Purple",
+   "km": 1.317,
+   "minutes": 3.1,
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "from_id": "sv-road",
+   "to_id": "baiyappanahalli",
+   "line": "Purple",
+   "km": 1.035,
+   "minutes": 2.02,
+   "underground": false,
+   "opened": "2011-10-20"
+  },
+  {
+   "from_id": "baiyappanahalli",
+   "to_id": "benniganahalli",
+   "line": "Purple",
+   "km": 1.919,
+   "minutes": 2.6,
+   "underground": false,
+   "opened": "2023-10-09"
+  },
+  {
+   "from_id": "benniganahalli",
+   "to_id": "k-r-pura",
+   "line": "Purple",
+   "km": 1.107,
+   "minutes": 2.15,
+   "underground": false,
+   "opened": "2023-10-09"
+  },
+  {
+   "from_id": "k-r-pura",
+   "to_id": "singayyanapalya",
+   "line": "Purple",
+   "km": 1.773,
+   "minutes": 2.43,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "singayyanapalya",
+   "to_id": "garudacharpalya",
+   "line": "Purple",
+   "km": 1.253,
+   "minutes": 2.38,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "garudacharpalya",
+   "to_id": "hoodi",
+   "line": "Purple",
+   "km": 1.611,
+   "minutes": 2.68,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "hoodi",
+   "to_id": "seetharampalya",
+   "line": "Purple",
+   "km": 1.019,
+   "minutes": 1.95,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "seetharampalya",
+   "to_id": "kundalahalli",
+   "line": "Purple",
+   "km": 0.947,
+   "minutes": 1.8,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "kundalahalli",
+   "to_id": "nallurhalli",
+   "line": "Purple",
+   "km": 1.01,
+   "minutes": 2.08,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "nallurhalli",
+   "to_id": "sathya-sai-hospital",
+   "line": "Purple",
+   "km": 0.744,
+   "minutes": 1.47,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "sathya-sai-hospital",
+   "to_id": "pattandur-agrahara",
+   "line": "Purple",
+   "km": 1.503,
+   "minutes": 2.5,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "pattandur-agrahara",
+   "to_id": "kadugodi-tree-park",
+   "line": "Purple",
+   "km": 1.03,
+   "minutes": 2.08,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "kadugodi-tree-park",
+   "to_id": "hopefarm-channasandra",
+   "line": "Purple",
+   "km": 0.936,
+   "minutes": 1.72,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "hopefarm-channasandra",
+   "to_id": "whitefield",
+   "line": "Purple",
+   "km": 1.044,
+   "minutes": 3.9,
+   "underground": false,
+   "opened": "2023-03-26"
+  },
+  {
+   "from_id": "madavara",
+   "to_id": "chikkabidarakallu",
+   "line": "Green",
+   "km": 1.734,
+   "minutes": 2.55,
+   "underground": false,
+   "opened": "2024-11-07"
+  },
+  {
+   "from_id": "chikkabidarakallu",
+   "to_id": "manjunath-nagar",
+   "line": "Green",
+   "km": 0.752,
+   "minutes": 1.6,
+   "underground": false,
+   "opened": "2024-11-07"
+  },
+  {
+   "from_id": "manjunath-nagar",
+   "to_id": "nagasandra",
+   "line": "Green",
+   "km": 0.661,
+   "minutes": 1.48,
+   "underground": false,
+   "opened": "2024-11-07"
+  },
+  {
+   "from_id": "nagasandra",
+   "to_id": "dasarahalli",
+   "line": "Green",
+   "km": 1.445,
+   "minutes": 2.43,
+   "underground": false,
+   "opened": "2015-05-01"
+  },
+  {
+   "from_id": "dasarahalli",
+   "to_id": "jalahalli",
+   "line": "Green",
+   "km": 0.904,
+   "minutes": 1.77,
+   "underground": false,
+   "opened": "2015-05-01"
+  },
+  {
+   "from_id": "jalahalli",
+   "to_id": "peenya-industry",
+   "line": "Green",
+   "km": 0.713,
+   "minutes": 1.55,
+   "underground": false,
+   "opened": "2015-05-01"
+  },
+  {
+   "from_id": "peenya-industry",
+   "to_id": "peenya",
+   "line": "Green",
+   "km": 0.917,
+   "minutes": 1.78,
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "from_id": "peenya",
+   "to_id": "goraguntepalya",
+   "line": "Green",
+   "km": 1.016,
+   "minutes": 1.87,
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "from_id": "goraguntepalya",
+   "to_id": "yeshwanthpur",
+   "line": "Green",
+   "km": 1.074,
+   "minutes": 2.05,
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "from_id": "yeshwanthpur",
+   "to_id": "sandal-soap-factory",
+   "line": "Green",
+   "km": 1.125,
+   "minutes": 1.97,
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "from_id": "sandal-soap-factory",
+   "to_id": "mahalakshmi",
+   "line": "Green",
+   "km": 1.017,
+   "minutes": 1.8,
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "from_id": "mahalakshmi",
+   "to_id": "rajajinagar",
+   "line": "Green",
+   "km": 0.848,
+   "minutes": 1.7,
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "from_id": "rajajinagar",
+   "to_id": "kuvempu-road",
+   "line": "Green",
+   "km": 1.008,
+   "minutes": 1.67,
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "from_id": "kuvempu-road",
+   "to_id": "srirampura",
+   "line": "Green",
+   "km": 0.736,
+   "minutes": 1.55,
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "from_id": "srirampura",
+   "to_id": "sampige-road",
+   "line": "Green",
+   "km": 1.152,
+   "minutes": 1.97,
+   "underground": false,
+   "opened": "2014-03-01"
+  },
+  {
+   "from_id": "sampige-road",
+   "to_id": "majestic",
+   "line": "Green",
+   "km": 1.773,
+   "minutes": 2.82,
+   "underground": true,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "majestic",
+   "to_id": "chickpete",
+   "line": "Green",
+   "km": 0.943,
+   "minutes": 1.88,
+   "underground": true,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "chickpete",
+   "to_id": "kr-market",
+   "line": "Green",
+   "km": 0.677,
+   "minutes": 1.5,
+   "underground": true,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "kr-market",
+   "to_id": "national-college",
+   "line": "Green",
+   "km": 1.17,
+   "minutes": 2.08,
+   "underground": true,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "national-college",
+   "to_id": "lalbagh",
+   "line": "Green",
+   "km": 1.007,
+   "minutes": 1.68,
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "lalbagh",
+   "to_id": "south-end-circle",
+   "line": "Green",
+   "km": 0.92,
+   "minutes": 1.78,
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "south-end-circle",
+   "to_id": "jayanagar",
+   "line": "Green",
+   "km": 0.974,
+   "minutes": 1.87,
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "jayanagar",
+   "to_id": "rv-road",
+   "line": "Green",
+   "km": 0.951,
+   "minutes": 1.88,
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "rv-road",
+   "to_id": "banashankari",
+   "line": "Green",
+   "km": 0.964,
+   "minutes": 2.57,
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "banashankari",
+   "to_id": "jp-nagar",
+   "line": "Green",
+   "km": 0.87,
+   "minutes": 1.73,
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "jp-nagar",
+   "to_id": "yelachenahalli",
+   "line": "Green",
+   "km": 1.386,
+   "minutes": 2.27,
+   "underground": false,
+   "opened": "2017-06-18"
+  },
+  {
+   "from_id": "yelachenahalli",
+   "to_id": "konanakunte-cross",
+   "line": "Green",
+   "km": 1.129,
+   "minutes": 2.05,
+   "underground": false,
+   "opened": "2021-01-15"
+  },
+  {
+   "from_id": "konanakunte-cross",
+   "to_id": "doddakallasandra",
+   "line": "Green",
+   "km": 1.194,
+   "minutes": 2.1,
+   "underground": false,
+   "opened": "2021-01-15"
+  },
+  {
+   "from_id": "doddakallasandra",
+   "to_id": "vajarahalli",
+   "line": "Green",
+   "km": 1.293,
+   "minutes": 2.12,
+   "underground": false,
+   "opened": "2021-01-15"
+  },
+  {
+   "from_id": "vajarahalli",
+   "to_id": "thalaghattapura",
+   "line": "Green",
+   "km": 1.002,
+   "minutes": 1.83,
+   "underground": false,
+   "opened": "2021-01-15"
+  },
+  {
+   "from_id": "thalaghattapura",
+   "to_id": "silk-institute",
+   "line": "Green",
+   "km": 1.429,
+   "minutes": 2.17,
+   "underground": false,
+   "opened": "2021-01-15"
+  },
+  {
+   "from_id": "rv-road",
+   "to_id": "ragigudda",
+   "line": "Yellow",
+   "km": 1.29,
+   "minutes": 1.55,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "ragigudda",
+   "to_id": "jayadeva-hospital",
+   "line": "Yellow",
+   "km": 1.274,
+   "minutes": 2.33,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "jayadeva-hospital",
+   "to_id": "btm-layout",
+   "line": "Yellow",
+   "km": 0.887,
+   "minutes": 1.83,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "btm-layout",
+   "to_id": "silk-board",
+   "line": "Yellow",
+   "km": 1.354,
+   "minutes": 2.43,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "silk-board",
+   "to_id": "bommanahalli",
+   "line": "Yellow",
+   "km": 1.038,
+   "minutes": 1.88,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "bommanahalli",
+   "to_id": "hongasandra",
+   "line": "Yellow",
+   "km": 1.164,
+   "minutes": 2.18,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "hongasandra",
+   "to_id": "kudlu-gate",
+   "line": "Yellow",
+   "km": 1.526,
+   "minutes": 2.68,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "kudlu-gate",
+   "to_id": "singasandra",
+   "line": "Yellow",
+   "km": 1.185,
+   "minutes": 2.22,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "singasandra",
+   "to_id": "hosa-road",
+   "line": "Yellow",
+   "km": 1.393,
+   "minutes": 2.48,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "hosa-road",
+   "to_id": "beratena-agrahara",
+   "line": "Yellow",
+   "km": 0.963,
+   "minutes": 1.95,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "beratena-agrahara",
+   "to_id": "electronic-city",
+   "line": "Yellow",
+   "km": 1.009,
+   "minutes": 2.0,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "electronic-city",
+   "to_id": "konappana-agrahara",
+   "line": "Yellow",
+   "km": 1.411,
+   "minutes": 2.5,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "konappana-agrahara",
+   "to_id": "huskur-road",
+   "line": "Yellow",
+   "km": 1.07,
+   "minutes": 2.05,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "huskur-road",
+   "to_id": "hebbagodi",
+   "line": "Yellow",
+   "km": 1.205,
+   "minutes": 2.25,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "hebbagodi",
+   "to_id": "bommasandra",
+   "line": "Yellow",
+   "km": 1.321,
+   "minutes": 2.4,
+   "underground": false,
+   "opened": "2025-08-11"
+  },
+  {
+   "from_id": "kalena-agrahara",
+   "to_id": "hulimavu",
+   "line": "Pink",
+   "km": 1.075,
+   "minutes": null,
+   "underground": false,
+   "opened": "2026-11-14"
+  },
+  {
+   "from_id": "hulimavu",
+   "to_id": "iimb",
+   "line": "Pink",
+   "km": 1.684,
+   "minutes": null,
+   "underground": false,
+   "opened": "2026-11-14"
+  },
+  {
+   "from_id": "iimb",
+   "to_id": "n-s-palya",
+   "line": "Pink",
+   "km": 1.659,
+   "minutes": null,
+   "underground": false,
+   "opened": "2026-11-14"
+  },
+  {
+   "from_id": "n-s-palya",
+   "to_id": "jayadeva-hospital",
+   "line": "Pink",
+   "km": 0.758,
+   "minutes": null,
+   "underground": false,
+   "opened": "2026-11-14"
+  },
+  {
+   "from_id": "jayadeva-hospital",
+   "to_id": "s-g-palya",
+   "line": "Pink",
+   "km": 1.423,
+   "minutes": null,
+   "underground": false,
+   "opened": "2026-11-14"
+  }
+ ]
+}
