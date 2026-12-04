@@ -1,0 +1,355 @@
+/* Namma Metro, measured: map engine and ride planner. Plain JavaScript, no build step. */
+(function () {
+  'use strict';
+  var RAW = window.NM_DATA;
+  var C = { Purple: '#A952A0', Green: '#58BA4B', Yellow: '#F8D730', Pink: '#E0479E' };
+  var KN = { Purple: 'ನೇರಳೆ', Green: 'ಹಸಿರು', Yellow: 'ಹಳದಿ', Pink: 'ಗುಲಾಬಿ' };
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var VW = RAW.VW, VH = RAW.VH;
+
+  // ---------- data ----------
+  var byId = {}, adj = {}, pts = [];
+  RAW.S.forEach(function (s) {
+    byId[s[0]] = { id: s[0], en: s[1], short: s[2], kn: s[3], knShort: s[4], x: s[5], y: s[6], lines: s[7], ug: s[8] === 1, opened: s[9] };
+  });
+  RAW.E.forEach(function (e) {
+    var o = { line: e[2], km: e[3], d: e[4], ug: e[5] === 1, t: e[6] };
+    (adj[e[0]] = adj[e[0]] || []).push(Object.assign({ to: e[1] }, o));
+    (adj[e[1]] = adj[e[1]] || []).push(Object.assign({ to: e[0] }, o));
+  });
+  for (var i = 0; i < RAW.P.length; i += 2) pts.push([RAW.P[i], RAW.P[i + 1]]);
+  var all = (function () {
+    var xs = [], ys = [];
+    Object.keys(byId).forEach(function (k) { xs.push(byId[k].x); ys.push(byId[k].y); });
+    return [Math.min.apply(null, xs) - 30, Math.min.apply(null, ys) - 30, Math.max.apply(null, xs) + 30, Math.max.apply(null, ys) + 30];
+  })();
+  var TERMINALS = { whitefield: 1, challaghatta: 1, madavara: 1, 'silk-institute': 1, bommasandra: 1, 'kalena-agrahara': 1, 's-g-palya': 1 };
+  var PRESETS = [
+    { label: 'Longest ride', a: 'whitefield', b: 'bommasandra', dot: '#1C1B18' },
+    { label: 'Purple', a: 'whitefield', b: 'challaghatta', dot: C.Purple },
+    { label: 'Green', a: 'madavara', b: 'silk-institute', dot: C.Green },
+    { label: 'Yellow', a: 'rv-road', b: 'bommasandra', dot: C.Yellow },
+    { label: 'Pink', a: 'kalena-agrahara', b: 's-g-palya', dot: C.Pink }
+  ];
+
+  function route(a, b) {
+    if (a === b) return [];
+    var prev = {}; prev[a] = null; var q = [a];
+    while (q.length) {
+      var u = q.shift();
+      (adj[u] || []).forEach(function (n) { if (!(n.to in prev)) { prev[n.to] = Object.assign({ from: u }, n); q.push(n.to); } });
+    }
+    var steps = [], v = b;
+    while (prev[v]) { var p = prev[v]; steps.unshift({ a: p.from, b: v, line: p.line, km: p.km, d: p.d, ug: p.ug, t: p.t }); v = p.from; }
+    return steps;
+  }
+  function fare(n) {
+    if (n === 0) return 0;
+    var slabs = [[2, 10], [4, 20], [6, 30], [8, 40], [10, 50], [15, 60], [20, 70], [25, 80]];
+    for (var j = 0; j < slabs.length; j++) if (n <= slabs[j][0]) return slabs[j][1];
+    return 90;
+  }
+  function fmtMin(m) { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+  function fmtDate(d) {
+    var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var p = d.split('-'); return parseInt(p[2], 10) + ' ' + M[parseInt(p[1], 10) - 1] + ' ' + p[0];
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(v) { return v.toFixed(2).replace(/\.00$/, ''); }
+
+  // ---------- state ----------
+  var S = { from: 'whitefield', to: 'bommasandra', lang: 'en', period: 'peak', sel: null, v: { s: 0.5, x: 0, y: 0 }, cw: 0, ch: 0 };
+  (function readHash() {
+    var m = /from=([\w-]+).*to=([\w-]+)/.exec(location.hash || '');
+    if (m && byId[m[1]] && byId[m[2]]) { S.from = m[1]; S.to = m[2]; }
+  })();
+
+  // ---------- elements ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $('mapbox'), layer = $('maplayer');
+  var gBase = $('g-base'), gRoute = $('g-route'), gStations = $('g-stations'), gLabels = $('g-labels');
+
+  // ---------- viewport ----------
+  function limits() {
+    var fit = Math.min(S.cw / (all[2] - all[0]), S.ch / (all[3] - all[1]));
+    return { min: fit * 0.85, max: fit * 7 };
+  }
+  function clampV(v) {
+    var L = limits(); var s = Math.max(L.min, Math.min(L.max, v.s));
+    var w = VW * s, h = VH * s, m = 80;
+    var x = w <= S.cw ? (S.cw - w) / 2 : Math.min(m, Math.max(S.cw - w - m, v.x));
+    var y = h <= S.ch ? (S.ch - h) / 2 : Math.min(m, Math.max(S.ch - h - m, v.y));
+    return { s: s, x: x, y: y };
+  }
+  function fitV(b, pad) {
+    var p = pad || 48; var L = limits();
+    var s = Math.min((S.cw - 2 * p) / Math.max(40, b[2] - b[0]), (S.ch - 2 * p) / Math.max(40, b[3] - b[1]));
+    s = Math.max(L.min, Math.min(L.max, s));
+    return clampV({ s: s, x: S.cw / 2 - s * (b[0] + b[2]) / 2, y: S.ch / 2 - s * (b[1] + b[3]) / 2 });
+  }
+  function routeBox(a, b) {
+    var st = route(a, b); var ids = st.length ? [st[0].a].concat(st.map(function (x) { return x.b; })) : [a];
+    var xs = ids.map(function (k) { return byId[k].x; }), ys = ids.map(function (k) { return byId[k].y; });
+    return [Math.min.apply(null, xs) - 20, Math.min.apply(null, ys) - 20, Math.max.apply(null, xs) + 20, Math.max.apply(null, ys) + 20];
+  }
+  function setTransform(v, animate) {
+    layer.style.transition = animate ? 'transform 480ms cubic-bezier(.2,.7,.2,1)' : 'none';
+    layer.style.transform = 'translate(' + v.x + 'px,' + v.y + 'px) scale(' + v.s + ')';
+  }
+  var live = null;
+  function commit(v, animate) { live = null; S.v = v; setTransform(v, animate); drawScaled(); drawLabels(); }
+  function cur() { return live || S.v; }
+  function zoomAt(px, py, f, animate) {
+    var v = cur(); var L = limits(); var s = Math.max(L.min, Math.min(L.max, v.s * f));
+    var nv = clampV({ s: s, x: px - (px - v.x) * s / v.s, y: py - (py - v.y) * s / v.s });
+    if (animate) commit(nv, true); else { live = nv; setTransform(nv, false); }
+  }
+
+  // ---------- drawing ----------
+  function el(tag, attrs) { var n = document.createElementNS(SVGNS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
+  function dotR(id) { return (id === S.from || id === S.to) ? 7 : byId[id].lines.length > 1 ? 5.5 : 3.4; }
+  var onRoute = {}, changeIds = {}, steps = [];
+
+  function drawRoute() {
+    steps = route(S.from, S.to);
+    onRoute = {}; onRoute[S.from] = true; onRoute[S.to] = true; changeIds = {};
+    steps.forEach(function (x, k) { onRoute[x.a] = true; onRoute[x.b] = true; if (k > 0 && steps[k - 1].line !== x.line) changeIds[x.a] = true; });
+    gRoute.textContent = '';
+    var casing = el('g', { stroke: '#FFFFFF', 'data-w': '10' }), colour = el('g', { 'data-w': '6' }), ug = el('g', { stroke: '#FFFFFF', 'data-w': '2', 'data-dash': '5 4' });
+    steps.forEach(function (x) {
+      casing.appendChild(el('path', { d: x.d }));
+      colour.appendChild(el('path', { d: x.d, stroke: C[x.line] }));
+      if (x.ug) ug.appendChild(el('path', { d: x.d }));
+    });
+    gRoute.appendChild(casing); gRoute.appendChild(colour); gRoute.appendChild(ug);
+    gStations.textContent = '';
+    Object.keys(byId).forEach(function (id) {
+      var t = byId[id];
+      var c = el('circle', { cx: t.x, cy: t.y, fill: S.sel === id ? '#1C1B18' : '#FFFFFF', stroke: '#1C1B18', opacity: onRoute[id] ? 1 : 0.7, 'data-id': id, tabindex: '-1' });
+      var ti = el('title', {}); ti.textContent = t.en; c.appendChild(ti);
+      gStations.appendChild(c);
+    });
+  }
+  function drawScaled() {
+    var s = S.v.s;
+    [gBase, gRoute].forEach(function (g) {
+      g.querySelectorAll('[data-w]').forEach(function (n) {
+        n.setAttribute('stroke-width', parseFloat(n.getAttribute('data-w')) / s);
+        var d = n.getAttribute('data-dash'); if (d) n.setAttribute('stroke-dasharray', d.split(' ').map(function (z) { return parseFloat(z) / s; }).join(' '));
+      });
+    });
+    gStations.querySelectorAll('circle').forEach(function (c) {
+      var id = c.getAttribute('data-id'); var end = id === S.from || id === S.to; var ix = byId[id].lines.length > 1;
+      c.setAttribute('r', dotR(id) / s); c.setAttribute('stroke-width', (end ? 3 : ix ? 2.2 : 1.4) / s);
+    });
+  }
+  function drawLabels() {
+    var s = S.v.s, v = S.v;
+    var ux0 = -v.x / s, uy0 = -v.y / s, ux1 = (S.cw - v.x) / s, uy1 = (S.ch - v.y) / s;
+    var px = function (n) { return n / s; };
+    var boxes = [];
+    var hit = function (b) { for (var k = 0; k < boxes.length; k++) { var o = boxes[k]; if (!(b[2] <= o[0] || o[2] <= b[0] || b[3] <= o[1] || o[3] <= b[1])) return true; } return false; };
+    var lineHits = function (b) { var n = 0, m = px(1.5); for (var k = 0; k < pts.length; k++) { var p = pts[k]; if (p[0] > b[0] - m && p[0] < b[2] + m && p[1] > b[1] - m && p[1] < b[3] + m) { n++; if (n > 4) break; } } return n; };
+    boxes.push([ux1 - px(60), uy0, ux1, uy0 + px(200)]);
+    boxes.push([ux0, uy1 - px(S.sel ? 230 : 120), ux0 + px(S.sel ? 380 : 150), uy1]);
+    boxes.push([ux1 - px(250), uy1 - px(26), ux1, uy1]);
+    var vis = Object.keys(byId).map(function (k) { return byId[k]; }).filter(function (t) { return t.x > ux0 - 5 && t.x < ux1 + 5 && t.y > uy0 - 5 && t.y < uy1 + 5; });
+    vis.forEach(function (t) { var r = px(dotR(t.id) + 1.5); boxes.push([t.x - r, t.y - r, t.x + r, t.y + r]); });
+    var rank = function (t) { return (t.id === S.from || t.id === S.to) ? 0 : changeIds[t.id] ? 1 : TERMINALS[t.id] ? 2 : t.lines.length > 1 ? 3 : onRoute[t.id] ? 4 : 5; };
+    vis.sort(function (a, b) { return rank(a) - rank(b); });
+    var kn = S.lang === 'kn'; var cwf = kn ? 0.8 : 0.58;
+    var frag = document.createDocumentFragment();
+    var font = kn ? "'Noto Sans Kannada', sans-serif" : 'Inter, system-ui, sans-serif';
+    vis.forEach(function (t) {
+      var rk = rank(t), end = rk === 0, fs = end ? 14 : rk <= 3 ? 12.5 : 12;
+      var text = kn ? t.knShort : t.short;
+      var w = px(text.length * fs * cwf * (rk <= 3 ? 1.05 : 1)), hg = px(fs * 1.15), r = px(dotR(t.id) + 4);
+      var cand = [[r, hg * 0.35, 'start'], [-r, hg * 0.35, 'end'], [r * 0.75, -r * 0.75, 'start'], [-r * 0.75, -r * 0.75, 'end'], [r * 0.75, r * 0.75 + hg * 0.7, 'start'], [-r * 0.75, r * 0.75 + hg * 0.7, 'end'], [0, -r - px(2), 'middle'], [0, r + hg * 0.85, 'middle']];
+      var best = null;
+      cand.forEach(function (c, k) {
+        var x = t.x + c[0], y = t.y + c[1];
+        var left = c[2] === 'start' ? x : c[2] === 'end' ? x - w : x - w / 2;
+        var b = [left, y - hg * 0.8, left + w, y + hg * 0.2];
+        var out = (b[0] < ux0 || b[2] > ux1 || b[1] < uy0 || b[3] > uy1) ? 1 : 0;
+        var cost = (hit(b) ? 100 : 0) + out * 60 + lineHits(b) * 6 + k * 0.5;
+        if (!best || cost < best.cost) best = { cost: cost, b: b, x: x, y: y, a: c[2] };
+      });
+      if (!(end || best.cost < 20 || (rk <= 2 && best.cost < 100))) return;
+      boxes.push(best.b);
+      var tx = el('text', { x: best.x, y: best.y, 'text-anchor': best.a, 'font-family': font, 'font-size': px(fs), 'stroke-width': px(3.2), 'font-weight': end ? 700 : rk <= 3 ? 600 : 400, fill: '#1C1B18', 'fill-opacity': onRoute[t.id] || rk <= 3 ? 1 : 0.78, class: 'lbl', 'data-id': t.id });
+      tx.textContent = text; frag.appendChild(tx);
+    });
+    RAW.L.forEach(function (p) {
+      if (p.x < ux0 || p.x > ux1 || p.y < uy0 || p.y > uy1) return;
+      var water = p.t !== 'area';
+      var text = kn ? p.kn : (water ? p.en : p.en.toUpperCase());
+      var fs = water ? 11 : 10;
+      var w = px(text.length * fs * (kn ? 0.8 : water ? 0.55 : 0.72)), hg = px(fs * 1.2);
+      var b = [p.x - w / 2, p.y - hg * 0.7, p.x + w / 2, p.y + hg * 0.3];
+      if (hit(b) || lineHits(b) > 0) return;
+      boxes.push(b);
+      var tx = el('text', { x: p.x, y: p.y, 'text-anchor': 'middle', 'font-family': font, 'font-size': px(fs), 'stroke-width': px(2.6), 'font-weight': water ? 500 : 600, fill: p.t === 'water' ? '#3F6F8A' : p.t === 'park' ? '#4E7A3E' : '#8A847A', 'letter-spacing': water || kn ? 0 : px(1.2), class: 'lbl place' });
+      tx.textContent = text; frag.appendChild(tx);
+    });
+    gLabels.textContent = ''; gLabels.appendChild(frag);
+  }
+
+  // ---------- panel ----------
+  function nm(t) { return S.lang === 'kn' ? t.kn : t.en; }
+  function alt(t) { return S.lang === 'kn' ? t.en : t.kn; }
+  function altFont() { return S.lang === 'kn' ? 'Inter, sans-serif' : "'Noto Sans Kannada', sans-serif"; }
+  var optionsLang = null;
+  function drawPanel() {
+    // presets
+    $('presets').innerHTML = PRESETS.map(function (p, k) {
+      var act = (p.a === S.from && p.b === S.to) || (p.b === S.from && p.a === S.to);
+      return '<button type="button" class="chip' + (act ? ' on' : '') + '" aria-pressed="' + act + '" data-preset="' + k + '"><span class="dot" style="background:' + p.dot + '"></span>' + p.label + '</button>';
+    }).join('');
+    // selects
+    if (optionsLang !== S.lang) {
+      var opts = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return nm(a).localeCompare(nm(b)); })
+        .map(function (t) { return '<option value="' + t.id + '">' + esc(nm(t)) + '</option>'; }).join('');
+      $('sel-from').innerHTML = opts; $('sel-to').innerHTML = opts; optionsLang = S.lang;
+    }
+    $('sel-from').value = S.from; $('sel-to').value = S.to;
+    // numbers
+    var n = steps.length; var km = steps.reduce(function (t, x) { return t + x.km; }, 0);
+    var changes = Object.keys(changeIds).length;
+    var legs = [];
+    steps.forEach(function (x) { var l = legs[legs.length - 1]; if (l && l.line === x.line) l.n++; else legs.push({ line: x.line, n: 1 }); });
+    var f = fare(n);
+    $('o-km').textContent = km.toFixed(1); $('o-stops').textContent = n; $('o-changes').textContent = changes;
+    $('o-fare').textContent = n ? '₹' + f : '–';
+    $('o-fare-note').textContent = n ? 'token · card ₹' + money(f * 0.95) + ' peak, ₹' + money(f * 0.9) + ' off-peak' : 'pick two stations';
+    var secs = steps.reduce(function (t, x) { return (t === null || x.t === null || x.t === undefined) ? null : t + x.t; }, 0);
+    var hi = S.period === 'peak' ? 0 : 1;
+    if (n === 0) { $('o-time').textContent = '0 min'; $('o-time-note').textContent = 'on the train'; $('o-total').textContent = '0 min'; $('o-total-note').textContent = ''; }
+    else if (secs === null) { $('o-time').textContent = 'Not published'; $('o-time-note').textContent = 'Pink Line times not out yet'; $('o-total').textContent = 'Not published'; $('o-total-note').textContent = 'Needs the Pink Line timetable'; }
+    else {
+      $('o-time').textContent = fmtMin(secs / 60); $('o-time-note').textContent = 'on the train';
+      var wait = legs.reduce(function (t, l) { return t + RAW.H[l.line][hi] / 2; }, 0) + changes * 1.5;
+      $('o-total').textContent = fmtMin(secs / 60 + wait);
+      $('o-total-note').textContent = 'with average waits' + (changes ? ' and ' + changes + (changes > 1 ? ' changes' : ' change') : '');
+    }
+    ['peak', 'off'].forEach(function (k) { var b = $('p-' + k); var on = (S.period === 'peak') === (k === 'peak'); b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); });
+    ['en', 'kn'].forEach(function (k) { var b = $('l-' + k); var on = S.lang === k; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); });
+    var longest = (S.from === 'whitefield' && S.to === 'bommasandra') || (S.to === 'whitefield' && S.from === 'bommasandra');
+    $('o-rank').textContent = longest ? 'This is the longest ride on the network.' : '';
+    // strip
+    var ids = n ? [steps[0].a].concat(steps.map(function (x) { return x.b; })) : [S.from];
+    var run = 0;
+    $('strip').innerHTML = ids.map(function (id, k) {
+      if (k > 0) run += steps[k - 1].km;
+      var inL = k > 0 ? steps[k - 1].line : null, outL = k < n ? steps[k].line : null;
+      var isChange = inL && outL && inL !== outL; var t = byId[id];
+      var big = k === 0 || k === ids.length - 1 || isChange;
+      var note = k === 0 && outL ? 'Board the ' + outL + ' Line' : (isChange ? 'Change to the ' + outL + ' Line' : (k === ids.length - 1 && k > 0 ? 'Get off here' : ''));
+      return '<li><span class="rail"><span style="background:' + (inL ? C[inL] : 'transparent') + '"></span><i class="' + (big ? 'big' : '') + '"></i><span style="background:' + (outL ? C[outL] : 'transparent') + '"></span></span>' +
+        '<span class="nm' + (big ? ' b' : '') + '">' + esc(nm(t)) + (t.ug ? '<span class="tag">underground</span>' : '') +
+        '<span class="alt" style="font-family:' + altFont() + '">' + esc(alt(t)) + '</span>' + (note ? '<span class="note">' + note + '</span>' : '') + '</span>' +
+        '<span class="km">' + run.toFixed(1) + '</span></li>';
+    }).join('');
+    // card
+    var c = $('card'), lg = $('legend');
+    if (S.sel) {
+      var t = byId[S.sel];
+      var facts = [t.ug ? 'Underground station' : 'Elevated or at ground level', 'Open since ' + fmtDate(t.opened)];
+      if (t.lines.length > 1) facts.push('Change here between ' + t.lines.join(' and '));
+      c.innerHTML = '<div class="card-h"><div><div class="card-n">' + esc(nm(t)) + '</div><div class="card-a" style="font-family:' + altFont() + '">' + esc(alt(t)) + '</div></div>' +
+        '<button type="button" class="x" data-act="close" aria-label="Close station details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+        '<div class="chips">' + t.lines.map(function (l) { return '<span class="pill"><span class="dot" style="background:' + C[l] + '"></span>' + (S.lang === 'kn' ? KN[l] + ' ಮಾರ್ಗ' : l + ' Line') + '</span>'; }).join('') + '</div>' +
+        '<ul>' + facts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+        '<div class="card-b"><button type="button" class="pri" data-act="start">Start here</button><button type="button" class="sec" data-act="end">End here</button></div>';
+      c.hidden = false; lg.hidden = true;
+    } else { c.hidden = true; lg.hidden = false; }
+  }
+
+  function renderAll() { drawRoute(); drawScaled(); drawLabels(); drawPanel(); }
+  function go(a, b) {
+    S.from = a; S.to = b; S.sel = null;
+    try { history.replaceState(null, '', '#from=' + a + '&to=' + b); } catch (e) { /* ignore */ }
+    drawRoute(); drawPanel(); commit(fitV(routeBox(a, b), 56), true);
+  }
+
+  // ---------- events ----------
+  $('presets').addEventListener('click', function (e) { var b = e.target.closest('[data-preset]'); if (!b) return; var p = PRESETS[+b.getAttribute('data-preset')]; go(p.a, p.b); });
+  $('sel-from').addEventListener('change', function (e) { go(e.target.value, S.to); });
+  $('sel-to').addEventListener('change', function (e) { go(S.from, e.target.value); });
+  $('swap').addEventListener('click', function () { go(S.to, S.from); });
+  $('p-peak').addEventListener('click', function () { S.period = 'peak'; drawPanel(); });
+  $('p-off').addEventListener('click', function () { S.period = 'off'; drawPanel(); });
+  $('l-en').addEventListener('click', function () { S.lang = 'en'; drawPanel(); drawLabels(); });
+  $('l-kn').addEventListener('click', function () { S.lang = 'kn'; drawPanel(); drawLabels(); });
+  $('z-in').addEventListener('click', function () { zoomAt(S.cw / 2, S.ch / 2, 1.6, true); });
+  $('z-out').addEventListener('click', function () { zoomAt(S.cw / 2, S.ch / 2, 1 / 1.6, true); });
+  $('z-ride').addEventListener('click', function () { commit(fitV(routeBox(S.from, S.to), 56), true); });
+  $('z-all').addEventListener('click', function () { commit(fitV(all, 24), true); });
+  $('card').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return; var a = b.getAttribute('data-act'); var id = S.sel;
+    if (a === 'close') { S.sel = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); }
+    else if (a === 'start') go(id, S.to === id ? S.from : S.to);
+    else if (a === 'end') go(S.from === id ? S.to : S.from, id);
+  });
+
+  var ptrs = new Map(), g = null, lastDrag = 0;
+  function local(e) { var r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function restart() { var st = new Map(); ptrs.forEach(function (p, k) { st.set(k, { x: p.x, y: p.y }); }); g = { start: st, v0: cur(), moved: g ? g.moved : false }; }
+  box.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('button, .card, a')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    ptrs.set(e.pointerId, local(e)); g = null; restart(); g.moved = false;
+  });
+  box.addEventListener('pointermove', function (e) {
+    if (!ptrs.has(e.pointerId) || !g) return;
+    ptrs.set(e.pointerId, local(e));
+    var ids = Array.from(ptrs.keys());
+    if (ids.length === 1) {
+      var p = ptrs.get(ids[0]), p0 = g.start.get(ids[0]); if (!p0) return;
+      var dx = p.x - p0.x, dy = p.y - p0.y;
+      if (!g.moved && Math.hypot(dx, dy) < 5) return;
+      if (!g.moved) { g.moved = true; box.classList.add('dragging'); try { box.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
+      live = clampV({ s: g.v0.s, x: g.v0.x + dx, y: g.v0.y + dy }); setTransform(live, false);
+    } else {
+      var a = ptrs.get(ids[0]), b = ptrs.get(ids[1]), a0 = g.start.get(ids[0]), b0 = g.start.get(ids[1]);
+      if (!a0 || !b0) { restart(); return; }
+      g.moved = true;
+      var d0 = Math.hypot(b0.x - a0.x, b0.y - a0.y) || 1, d1 = Math.hypot(b.x - a.x, b.y - a.y);
+      var L = limits(), s = Math.max(L.min, Math.min(L.max, g.v0.s * d1 / d0));
+      var m0x = (a0.x + b0.x) / 2, m0y = (a0.y + b0.y) / 2, m1x = (a.x + b.x) / 2, m1y = (a.y + b.y) / 2;
+      live = clampV({ s: s, x: m1x - (m0x - g.v0.x) * s / g.v0.s, y: m1y - (m0y - g.v0.y) * s / g.v0.s }); setTransform(live, false);
+    }
+  });
+  function up(e) {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    var moved = g && g.moved;
+    if (ptrs.size === 0) { box.classList.remove('dragging'); if (moved) { lastDrag = Date.now(); if (live) commit(live, false); } g = null; }
+    else restart();
+  }
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('dblclick', function (e) { if (e.target.closest('button, .card')) return; var p = local(e); zoomAt(p.x, p.y, 1.8, true); });
+  var wheelT = null, hintT = null;
+  box.addEventListener('wheel', function (e) {
+    if (!(e.ctrlKey || e.metaKey)) { var h = $('hint'); h.hidden = false; clearTimeout(hintT); hintT = setTimeout(function () { h.hidden = true; }, 1500); return; }
+    e.preventDefault(); var p = local(e);
+    zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0025), false);
+    clearTimeout(wheelT); wheelT = setTimeout(function () { if (live) commit(live, false); }, 160);
+  }, { passive: false });
+  $('mapsvg').addEventListener('click', function (e) {
+    var n = e.target.closest('[data-id]'); if (!n || Date.now() - lastDrag < 300) return;
+    S.sel = n.getAttribute('data-id'); drawRoute(); drawScaled(); drawPanel(); drawLabels();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sel) { S.sel = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); } });
+
+  function measure(first) {
+    var r = box.getBoundingClientRect();
+    if (!first && Math.abs(r.width - S.cw) < 1 && Math.abs(r.height - S.ch) < 1) return;
+    S.cw = r.width; S.ch = r.height;
+    commit(first ? fitV(routeBox(S.from, S.to), 40) : clampV(S.v), false);
+  }
+  drawRoute(); drawPanel();
+  measure(true);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { measure(false); }).observe(box);
+  else window.addEventListener('resize', function () { measure(false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawLabels(); });
+})();
