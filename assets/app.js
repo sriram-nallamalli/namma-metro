@@ -25,7 +25,7 @@
   })();
   var TERMINALS = { whitefield: 1, challaghatta: 1, madavara: 1, 'silk-institute': 1, bommasandra: 1, 'kalena-agrahara': 1, 's-g-palya': 1 };
   var PRESETS = [
-    { label: 'Longest ride', a: 'whitefield', b: 'bommasandra', dot: '#1C1B18' },
+    { label: 'Longest ride', a: 'whitefield', b: 'bommasandra', dot: '#2B1840' },
     { label: 'Purple', a: 'whitefield', b: 'challaghatta', dot: C.Purple },
     { label: 'Green', a: 'madavara', b: 'silk-institute', dot: C.Green },
     { label: 'Yellow', a: 'rv-road', b: 'bommasandra', dot: C.Yellow },
@@ -125,7 +125,7 @@
     gStations.textContent = '';
     Object.keys(byId).forEach(function (id) {
       var t = byId[id];
-      var c = el('circle', { cx: t.x, cy: t.y, fill: S.sel === id ? '#1C1B18' : '#FFFFFF', stroke: '#1C1B18', opacity: onRoute[id] ? 1 : 0.7, 'data-id': id, tabindex: '-1' });
+      var c = el('circle', { cx: t.x, cy: t.y, fill: S.sel === id ? '#2B1840' : '#FFFFFF', stroke: '#251A30', opacity: onRoute[id] ? 1 : 0.7, 'data-id': id, tabindex: '-1' });
       var ti = el('title', {}); ti.textContent = t.en; c.appendChild(ti);
       gStations.appendChild(c);
     });
@@ -157,9 +157,9 @@
     vis.forEach(function (t) { var r = px(dotR(t.id) + 1.5); boxes.push([t.x - r, t.y - r, t.x + r, t.y + r]); });
     var rank = function (t) { return (t.id === S.from || t.id === S.to) ? 0 : changeIds[t.id] ? 1 : TERMINALS[t.id] ? 2 : t.lines.length > 1 ? 3 : onRoute[t.id] ? 4 : 5; };
     vis.sort(function (a, b) { return rank(a) - rank(b); });
-    var kn = S.lang === 'kn'; var cwf = kn ? 0.8 : 0.58;
+    var kn = S.lang === 'kn'; var cwf = kn ? 0.74 : 0.52;
     var frag = document.createDocumentFragment();
-    var font = kn ? "'Noto Sans Kannada', sans-serif" : 'Inter, system-ui, sans-serif';
+    var font = "'Anek Kannada', system-ui, sans-serif";
     vis.forEach(function (t) {
       var rk = rank(t), end = rk === 0, fs = end ? 14 : rk <= 3 ? 12.5 : 12;
       var text = kn ? t.knShort : t.short;
@@ -176,7 +176,7 @@
       });
       if (!(end || best.cost < 20 || (rk <= 2 && best.cost < 100))) return;
       boxes.push(best.b);
-      var tx = el('text', { x: best.x, y: best.y, 'text-anchor': best.a, 'font-family': font, 'font-size': px(fs), 'stroke-width': px(3.2), 'font-weight': end ? 700 : rk <= 3 ? 600 : 400, fill: '#1C1B18', 'fill-opacity': onRoute[t.id] || rk <= 3 ? 1 : 0.78, class: 'lbl', 'data-id': t.id });
+      var tx = el('text', { x: best.x, y: best.y, 'text-anchor': best.a, 'font-family': font, 'font-size': px(fs), 'stroke-width': px(3.2), 'font-weight': end ? 700 : rk <= 3 ? 600 : 400, fill: '#251A30', 'fill-opacity': onRoute[t.id] || rk <= 3 ? 1 : 0.78, class: 'lbl', 'data-id': t.id });
       tx.textContent = text; frag.appendChild(tx);
     });
     RAW.L.forEach(function (p) {
@@ -188,7 +188,7 @@
       var b = [p.x - w / 2, p.y - hg * 0.7, p.x + w / 2, p.y + hg * 0.3];
       if (hit(b) || lineHits(b) > 0) return;
       boxes.push(b);
-      var tx = el('text', { x: p.x, y: p.y, 'text-anchor': 'middle', 'font-family': font, 'font-size': px(fs), 'stroke-width': px(2.6), 'font-weight': water ? 500 : 600, fill: p.t === 'water' ? '#3F6F8A' : p.t === 'park' ? '#4E7A3E' : '#8A847A', 'letter-spacing': water || kn ? 0 : px(1.2), class: 'lbl place' });
+      var tx = el('text', { x: p.x, y: p.y, 'text-anchor': 'middle', 'font-family': font, 'font-size': px(fs), 'stroke-width': px(2.6), 'font-weight': water ? 500 : 600, fill: p.t === 'water' ? '#2C6E85' : p.t === 'park' ? '#46743F' : '#7A817D', 'letter-spacing': water || kn ? 0 : px(1.2), class: 'lbl place' });
       tx.textContent = text; frag.appendChild(tx);
     });
     gLabels.textContent = ''; gLabels.appendChild(frag);
@@ -197,7 +197,7 @@
   // ---------- panel ----------
   function nm(t) { return S.lang === 'kn' ? t.kn : t.en; }
   function alt(t) { return S.lang === 'kn' ? t.en : t.kn; }
-  function altFont() { return S.lang === 'kn' ? 'Inter, sans-serif' : "'Noto Sans Kannada', sans-serif"; }
+  function altFont() { return 'inherit'; }
   var optionsLang = null;
   function drawPanel() {
     // presets
@@ -220,7 +220,7 @@
     var f = fare(n);
     $('o-km').textContent = km.toFixed(1); $('o-stops').textContent = n; $('o-changes').textContent = changes;
     $('o-fare').textContent = n ? '₹' + f : '–';
-    $('o-fare-note').textContent = n ? 'token · card ₹' + money(f * 0.95) + ' peak, ₹' + money(f * 0.9) + ' off-peak' : 'pick two stations';
+    $('o-fare-note').textContent = n ? 'Smart card ₹' + money(f * 0.95) + ' at peak, ₹' + money(f * 0.9) + ' off-peak' : 'Pick two different stations';
     var secs = steps.reduce(function (t, x) { return (t === null || x.t === null || x.t === undefined) ? null : t + x.t; }, 0);
     var hi = S.period === 'peak' ? 0 : 1;
     if (n === 0) { $('o-time').textContent = '0 min'; $('o-time-note').textContent = 'on the train'; $('o-total').textContent = '0 min'; $('o-total-note').textContent = ''; }
@@ -259,7 +259,7 @@
         '<button type="button" class="x" data-act="close" aria-label="Close station details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
         '<div class="chips">' + t.lines.map(function (l) { return '<span class="pill"><span class="dot" style="background:' + C[l] + '"></span>' + (S.lang === 'kn' ? KN[l] + ' ಮಾರ್ಗ' : l + ' Line') + '</span>'; }).join('') + '</div>' +
         '<ul>' + facts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
-        '<div class="card-b"><button type="button" class="pri" data-act="start">Start here</button><button type="button" class="sec" data-act="end">End here</button></div>';
+        '<div class="card-b"><button type="button" class="pri" data-act="start">Start here</button><button type="button" class="sec2" data-act="end">End here</button></div>';
       c.hidden = false; lg.hidden = true;
     } else { c.hidden = true; lg.hidden = false; }
   }
