@@ -12,32 +12,53 @@ I was on a KSRTC bus from Majestic back to Devanahalli and wondered what the lon
 
 ## What's on the page
 
-- An interactive map of all four lines on their real alignments. Drag to move, pinch or Ctrl + scroll to zoom, tap a station for details.
-- A ride planner for any pair of stations: distance, stops, changes, token and smart card fares, time on the trains, and a peak or off-peak estimate with waits.
-- Station names in English or Kannada.
-- How the longest possible ride grew from 6 km in 2011 to 51 km today.
-- Every line end to end, the ten longest pairs, and a list of what was checked and where it came from.
+- **Ride planner** for any pair of stations: distance, stops, changes, token and smart card fares, time on the trains, and time with average waits at peak or off-peak.
+- **Nearest station:** one tap finds the closest station to you. Your location is worked out in the browser and never sent anywhere.
+- **Travel-time map:** pick a station and every other station is coloured by how many minutes away it is.
+- **Station details:** first and last trains in each direction, and how many people board there on a typical weekday.
+- **Interactive map** of all lines on their real alignments, with the Pink and Blue lines being built, railway and bus stations, and main road names. Station names in English or Kannada.
+- **When Bengaluru rides:** riders by hour of the day, and the busiest and quietest stations.
+- How the longest possible ride grew from 6 km in 2011 to 51 km today, every line end to end, the ten longest pairs, and a list of what was checked and where it came from.
+- Works offline once loaded, so the planner still works underground. No account, cookies or tracking.
 
 ## Data
 
-Everything is in [`data/`](data/) as JSON:
+Everything is in [`data/`](data/). Free to use under the ODbL; credit OpenStreetMap contributors and this site.
 
 | File | What's in it |
 |---|---|
-| `namma-metro-stations.json` | 88 stations with English and Kannada names, coordinates, lines, underground flag and opening date |
-| `namma-metro-links.json` | 87 track links with measured km, minutes and opening date |
-| `namma-metro-pairs.json` | All 3,828 station pairs with km, stops, changes, token fare and time on the train |
+| `namma-metro.geojson` | Stations as points and track as lines, including the Pink and Blue lines being built (`status`: `open` or `under_construction`). Opens in QGIS, geojson.io or any web map. |
+| `namma-metro-stations.csv` / `.json` | 88 stations |
+| `namma-metro-links.csv` / `.json` | 87 track links between neighbouring stations |
+| `namma-metro-pairs.csv` / `.json` | All 3,828 station pairs |
+| `namma-metro-first-last-trains.csv` | First and last train at every station, by line and direction, for each service day |
+| `namma-metro-ridership-sep2025.json` | Weekday and Sunday riders per station, and riders by hour |
+| `namma-metro-ridership-by-hour-sep2025.csv` | Network riders by hour |
 
-Network as of 14 November 2026 (Purple, Green, Yellow and the first Pink Line section). The Blue Line is not open yet.
+### Columns
+
+**Stations:** `id` (stable slug used across files), `name`, `name_kn` (Kannada), `lat`, `lon` (WGS 84), `lines` (separated by `|`), `underground` (1 or 0), `opened` (date of first service), `weekday_entries_sep2025`, `weekday_exits_sep2025`, `sunday_entries_sep2025` (blank for Pink Line stations, which opened later).
+
+**Links:** `from_id`, `to_id`, `line`, `km` (measured along the OpenStreetMap track between stopping points), `minutes` (median timetable running time), `underground`, `opened`.
+
+**Pairs:** `a`, `b` (station ids), `km`, `stops` (stations travelled, which sets the fare), `changes`, `token_fare` (₹), `minutes_on_train`.
+
+**First and last trains:** `station_id`, `service` (`weekday` is Tuesday to Saturday, plus `monday` and `sunday`), `line`, `towards` (the line's end station in that direction), `first`, `last` (24-hour time).
+
+**Ridership:** people tapping in (entries) or out (exits) at the station gates. Daily figures are medians over 21 weekdays (5 September, a holiday, left out) and 4 Sundays in September 2025. Majestic counts both lines together.
+
+Network as of 14 November 2026: Purple, Green, Yellow and the first section of the Pink Line.
 
 ## Sources
 
-- Track, stations and tunnels: [OpenStreetMap](https://www.openstreetmap.org/relation/13994894)
+- Track, stations, tunnels, lines being built, railway and bus stations: [OpenStreetMap](https://www.openstreetmap.org/relation/13994894)
 - Basemap: [OpenFreeMap](https://openfreemap.org) (OpenMapTiles schema)
 - Official line lengths and colours: [BMRCL route map](https://english.bmrc.co.in/schematic-route-map/)
-- Timetables: [bmrcl-gtfs](https://github.com/Vonter/bmrcl-gtfs)
+- Timetables, first and last trains, fares cross-check: [bmrcl-gtfs](https://github.com/Vonter/bmrcl-gtfs), feed of 5 December 2026
+- Ridership: BMRCL hourly gate counts from an RTI request, via [bmrcl-ridership-hourly](https://github.com/Vonter/bmrcl-ridership-hourly) (ODbL)
 - Opening dates: Wikipedia line pages
-- Fares: BMRCL's station-count fare rule (14 February 2025)
+- Fares: BMRCL's station-count fare rule (14 February 2025) and smart card terms
+- Font: [Anek Kannada](https://github.com/EkType/Anek), SIL Open Font License, served from this site
 
 ## Run it locally
 
@@ -49,9 +70,14 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
+## Spotted a mistake?
+
+[Open an issue](https://github.com/sriram-nallamalli/namma-metro/issues/new) with what's wrong and a source.
+
 ## Licences
 
 - Code: MIT, see [LICENSE](LICENSE).
-- Map data and everything in `data/`: © OpenStreetMap contributors, available under the [Open Database License](https://opendatacommons.org/licenses/odbl/).
+- Map data and everything in `data/`: © OpenStreetMap contributors and the other sources above, available under the [Open Database License](https://opendatacommons.org/licenses/odbl/).
+- Font: SIL Open Font License 1.1.
 
 Unofficial. Not affiliated with BMRCL.
