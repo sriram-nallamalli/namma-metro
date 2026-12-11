@@ -1,5 +1,5 @@
 /* Offline support: keeps a copy of the page so the planner works underground. */
-var CACHE = 'nm-8eca30c11d';
+var CACHE = 'nm-f15c4221aa';
 var FILES = ["./", "index.html", "assets/app.js", "assets/data.js", "assets/style.css", "assets/basemap.svg", "assets/favicon.svg", "assets/fonts/anek-latin.woff2", "assets/fonts/anek-kannada.woff2", "assets/icon-192.png"];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
