@@ -60,6 +60,10 @@ Network as of 14 November 2026: Purple, Green, Yellow and the first section of t
 - Fares: BMRCL's station-count fare rule (14 February 2025) and smart card terms
 - Font: [Anek Kannada](https://github.com/EkType/Anek), SIL Open Font License, served from this site
 
+## Tools and repos
+
+[docs/TOOLS.md](docs/TOOLS.md) lists 67 open source repos that fit this project, from GTFS tools and map rendering to accessibility checks and civic tech projects to contribute to.
+
 ## Run it locally
 
 It's a plain static site with no build step.
