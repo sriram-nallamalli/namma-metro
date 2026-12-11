@@ -204,6 +204,7 @@ aside.ride{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--
 .times .seg{grid-column:1/-1;justify-self:start}
 .times .seg button{min-height:36px;font-size:14px;padding:0 14px}
 #o-rank{margin:0;padding:11px 14px;border-radius:var(--r);background:var(--y-50);color:var(--y-ink);font-size:15px;font-weight:650}#o-rank:empty{display:none}
+#o-last{margin:0;font-size:15px;line-height:1.45;color:var(--ink-2)}#o-last b{display:block;font-size:14px;font-weight:650;color:var(--ink)}#o-last:empty{display:none}
 #strip{margin:0;padding:0 6px 0 0;list-style:none;max-height:420px;overflow-y:auto;scrollbar-width:thin}
 #strip li{display:flex;gap:12px;min-height:36px}
 .rail{flex:0 0 16px;display:flex;flex-direction:column;align-items:center}

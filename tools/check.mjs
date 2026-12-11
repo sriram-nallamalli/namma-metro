@@ -37,6 +37,23 @@ ok(n('#sel-from option') === 88, `88 stations in the From list (${n('#sel-from o
 ok(n('#g-stations circle') === 88, `88 stations on the map (${n('#g-stations circle')})`);
 ok(d.getElementById('o-km').textContent === '51.0', `default ride is 51.0 km (${d.getElementById('o-km').textContent})`);
 ok(d.getElementById('o-fare').textContent.includes('90'), `default fare is ₹90 (${d.getElementById('o-fare').textContent})`);
+// what platform signs say: board and change notes name the line's end you're heading for
+ok(/Board the Purple Line towards Challaghatta/.test(d.getElementById('strip').textContent) && /Change to the Yellow Line towards Bommasandra/.test(d.getElementById('strip').textContent),
+  'the ride list says which way to board and change (towards Challaghatta, towards Bommasandra)');
+ok(/Leave Whitefield by 10:31 pm Monday to Saturday/.test((d.getElementById('o-last') || {}).textContent || ''), `the default ride shows its last train (${((d.getElementById('o-last') || {}).textContent || '').slice(0, 70)})`);
+{
+  const pick = (a, b) => { const f = d.getElementById('sel-from'), t = d.getElementById('sel-to'); f.value = a; f.dispatchEvent(new w.Event('change', { bubbles: true })); t.value = b; t.dispatchEvent(new w.Event('change', { bubbles: true })); };
+  pick('majestic', 'whitefield'); await new Promise(r => setTimeout(r, 50));
+  const fl = w.NM_DATA.FL.majestic.weekday.find(r => r[0] === 'Purple' && r[1] === 'whitefield')[3];
+  const want = `${(Math.floor(fl / 60) % 12) || 12}:${String(fl % 60).padStart(2, '0')} pm Tuesday to Saturday`;
+  ok(((d.getElementById('o-last') || {}).textContent || '').includes(want), `a one-line ride's last train matches the timetable (${want})`);
+  const c = [...d.querySelectorAll('#g-stations circle')].find(x => x.getAttribute('data-id') === 'majestic');
+  c.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await new Promise(r => setTimeout(r, 50));
+  const ct = d.getElementById('card').textContent;
+  ok(/Kempegowda Bus Station, about 300 m/.test(ct) && /KSR Bengaluru railway station, about 500 m/.test(ct), 'the Majestic card lists the bus station and KSR railway station nearby');
+  d.querySelector('#card [data-act="close"]').click();
+  pick('whitefield', 'bommasandra'); await new Promise(r => setTimeout(r, 50));
+}
 d.getElementById('l-kn').click();
 const from = d.getElementById('sel-from');
 from.value = from.options[5].value; from.dispatchEvent(new w.Event('change', { bubbles: true }));

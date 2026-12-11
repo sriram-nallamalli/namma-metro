@@ -18,6 +18,60 @@
     (adj[e[1]] = adj[e[1]] || []).push(Object.assign({ to: e[0] }, o));
   });
   for (var i = 0; i < RAW.P.length; i += 2) pts.push([RAW.P[i], RAW.P[i + 1]]);
+  // Station order along each line, so a ride can name its direction ("towards Whitefield") the way platform signs do.
+  var ORDER = {};
+  (function () {
+    var nb = {};
+    RAW.E.forEach(function (e) { var g = nb[e[2]] = nb[e[2]] || {}; (g[e[0]] = g[e[0]] || []).push(e[1]); (g[e[1]] = g[e[1]] || []).push(e[0]); });
+    Object.keys(nb).forEach(function (L) {
+      var g = nb[L], ends = Object.keys(g).filter(function (k) { return g[k].length === 1; });
+      if (ends.length !== 2) return;
+      var pos = {}, prev = null, cur = ends[0], n = 0;
+      while (cur && !(cur in pos)) { pos[cur] = n++; var nx = g[cur].filter(function (k) { return k !== prev; })[0]; prev = cur; cur = nx; }
+      ORDER[L] = { pos: pos, ends: ends };
+    });
+  })();
+  // Metres per map unit, fitted from the stations' coordinates, so the card can say how far a railway or bus station is.
+  var MPU = (function () {
+    var ids = Object.keys(byId), n = ids.length, mx = 0, mo = 0, my = 0, ma = 0, sxl = 0, sll = 0;
+    ids.forEach(function (k) { var t = byId[k]; mx += t.x / n; mo += t.lon / n; my += t.y / n; ma += t.lat / n; });
+    ids.forEach(function (k) { var t = byId[k]; sxl += (t.x - mx) * (t.lon - mo); sll += (t.lon - mo) * (t.lon - mo); });
+    return 111320 * Math.cos(ma * Math.PI / 180) / (sxl / sll);
+  })();
+  function nearbyHtml(t) {
+    var near = (RAW.Q || []).filter(function (q) { return q.t === 'rail' || q.t === 'bus'; })
+      .map(function (q) { return { q: q, m: Math.hypot(q.x - t.x, q.y - t.y) * MPU }; })
+      .filter(function (x) { return x.m <= 700; }).sort(function (a, b) { return a.m - b.m; });
+    if (!near.length) return '';
+    return '<p class="sect">Trains and buses nearby</p><ul>' + near.map(function (x) {
+      var kind = x.q.t === 'rail' ? ' railway station' : /bus station$/i.test(x.q.en) ? '' : ' bus station', name = S.lang === 'kn' && x.q.kn ? '<span lang="kn">' + esc(x.q.kn) + '</span>' : esc(x.q.en);
+      return '<li>' + name + kind + ', ' + (x.m < 150 ? 'next to this station' : 'about ' + Math.round(x.m / 100) * 100 + ' m away') + '</li>';
+    }).join('') + '</ul><p class="fn">Distances are in a straight line. The walk can be longer.</p>';
+  }
+  function towards(line, a, b) { var o = ORDER[line]; if (!o || !(a in o.pos) || !(b in o.pos)) return null; return o.pos[b] > o.pos[a] ? o.ends[1] : o.ends[0]; }
+  // Last train from station a on this line that still reaches station b, in minutes after midnight.
+  function lastDep(day, a, line, b) {
+    var o = ORDER[line], f = RAW.FL && RAW.FL[a] && RAW.FL[a][day]; if (!o || !f) return null;
+    var pa = o.pos[a], pb = o.pos[b], best = null;
+    f.forEach(function (r) {
+      if (r[0] !== line || !(r[1] in o.pos)) return;
+      var pd = o.pos[r[1]];
+      if ((pd - pa) * (pb - pa) > 0 && Math.abs(pd - pa) >= Math.abs(pb - pa) && (best === null || r[3] > best)) best = r[3];
+    });
+    return best;
+  }
+  // Latest time to leave the first station and still make every connection, working back from the final leg.
+  function lastLeave(legs, day) {
+    var need = Infinity, exact = true;
+    for (var j = legs.length - 1; j >= 0; j--) {
+      var L = legs[j], ld = lastDep(day, L.a, L.line, L.b);
+      if (ld === null || L.secs === null) return null;
+      var dep = Math.min(ld, need - L.secs / 60);
+      if (j === 0) exact = dep === ld;
+      need = dep - 2;
+    }
+    return { t: Math.floor(dep), exact: exact };
+  }
   var all = (function () {
     var xs = [], ys = [];
     Object.keys(byId).forEach(function (k) { xs.push(byId[k].x); ys.push(byId[k].y); });
@@ -76,7 +130,8 @@
   function money(v) { return v.toFixed(2).replace(/\.00$/, ''); }
 
   // ---------- state ----------
-  var S = { from: 'whitefield', to: 'bommasandra', lang: 'en', period: 'peak', sel: null, v: { s: 0.5, x: 0, y: 0 }, cw: 0, ch: 0, layers: { fut: true, poi: true, roads: true }, tmap: null, full: false };
+  // Station names start in Kannada when the phone or browser is set to Kannada; the switch still changes them.
+  var S = { from: 'whitefield', to: 'bommasandra', lang: [].slice.call(navigator.languages || [navigator.language || '']).some(function (l) { return /^kn(-|$)/i.test(l); }) ? 'kn' : 'en', period: 'peak', sel: null, v: { s: 0.5, x: 0, y: 0 }, cw: 0, ch: 0, layers: { fut: true, poi: true, roads: true }, tmap: null, full: false };
   (function readHash() {
     var m = /from=([\w-]+).*to=([\w-]+)/.exec(location.hash || '');
     if (m && byId[m[1]] && byId[m[2]]) { S.from = m[1]; S.to = m[2]; }
@@ -297,6 +352,19 @@
   function alt(t) { return S.lang === 'kn' ? t.en : t.kn; }
   // names carry their language, so screen readers switch voice and Kannada gets its own line height
   function nmH(t) { return '<span lang="' + S.lang + '">' + esc(nm(t)) + '</span>'; }
+  function termH(t) { return '<span lang="' + S.lang + '">' + esc(S.lang === 'kn' ? t.knShort : t.short) + '</span>'; }
+  var DAYS = [['monday', 'on Mondays'], ['weekday', 'Tuesday to Saturday'], ['sunday', 'on Sundays']];
+  function lastHtml(legs) {
+    var got = DAYS.map(function (d) { return { d: d, r: lastLeave(legs, d[0]) }; }).filter(function (x) { return x.r; });
+    if (!got.length) return '';
+    var groups = [];
+    got.forEach(function (x) { var g = groups[groups.length - 1]; if (g && g.r.t === x.r.t && g.r.exact === x.r.exact) g.ds.push(x.d); else groups.push({ r: x.r, ds: [x.d] }); });
+    var when = function (ds) { if (ds.length === 3) return 'every day'; if (ds.length === 2 && ds[0][0] === 'monday') return 'Monday to Saturday'; return ds.map(function (d) { return d[1]; }).join(' and '); };
+    var parts = groups.map(function (g) { return (g.r.exact ? 'by ' : 'by about ') + clock(g.r.t) + ' ' + when(g.ds); });
+    var list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
+    return '<b>Last train</b>Leave ' + termH(byId[S.from]) + ' ' + list + '.' +
+      (legs.length > 1 ? ' This includes time to change trains.' : '') + ' Check station notices on festival days.';
+  }
   function altH(t) { return '<span class="alt" lang="' + (S.lang === 'kn' ? 'en' : 'kn') + '">' + esc(alt(t)) + '</span>'; }
   var optionsLang = null;
   function drawPanel() {
@@ -316,7 +384,7 @@
     var n = steps.length; var km = steps.reduce(function (t, x) { return t + x.km; }, 0);
     var changes = Object.keys(changeIds).length;
     var legs = [];
-    steps.forEach(function (x) { var l = legs[legs.length - 1]; if (l && l.line === x.line) l.n++; else legs.push({ line: x.line, n: 1 }); });
+    steps.forEach(function (x) { var l = legs[legs.length - 1]; var t = x.t === null || x.t === undefined ? null : x.t; if (l && l.line === x.line) { l.n++; l.b = x.b; l.secs = l.secs === null || t === null ? null : l.secs + t; } else legs.push({ line: x.line, n: 1, a: x.a, b: x.b, secs: t }); });
     var f = fare(n);
     $('o-km').textContent = km.toFixed(1); $('o-stops').textContent = n; $('o-changes').textContent = changes;
     $('o-fare').textContent = n ? '₹' + f : '–';
@@ -335,6 +403,7 @@
     ['en', 'kn'].forEach(function (k) { var b = $('l-' + k); var on = S.lang === k; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); });
     var longest = (S.from === 'whitefield' && S.to === 'bommasandra') || (S.to === 'whitefield' && S.from === 'bommasandra');
     $('o-rank').textContent = longest ? 'This is the longest ride on the network.' : '';
+    $('o-last').innerHTML = n ? lastHtml(legs) : '';
     // strip
     var ids = n ? [steps[0].a].concat(steps.map(function (x) { return x.b; })) : [S.from];
     var run = 0, keys = {}, compact = ids.length > 10 && !S.full;
@@ -346,7 +415,9 @@
       var inL = k > 0 ? steps[k - 1].line : null, outL = k < n ? steps[k].line : null;
       var isChange = inL && outL && inL !== outL; var t = byId[id];
       var big = k === 0 || k === ids.length - 1 || isChange;
-      var row; var note = k === 0 && outL ? 'Board the ' + outL + ' Line' : (isChange ? 'Change to the ' + outL + ' Line' : (k === ids.length - 1 && k > 0 ? 'Get off here' : ''));
+      var dir = outL && (k === 0 || isChange) ? towards(outL, id, ids[k + 1]) : null;
+      var toward = dir ? ' towards ' + termH(byId[dir]) : '';
+      var row; var note = k === 0 && outL ? 'Board the ' + outL + ' Line' + toward : (isChange ? 'Change to the ' + outL + ' Line' + toward : (k === ids.length - 1 && k > 0 ? 'Get off here' : ''));
       row = '<li><span class="rail"><span style="background:' + (inL ? C[inL] : 'transparent') + '"></span><i class="' + (big ? 'big' : '') + '"></i><span style="background:' + (outL ? C[outL] : 'transparent') + '"></span></span>' +
         '<span class="nm' + (big ? ' b' : '') + '">' + nmH(t) + (t.ug ? '<span class="tag">underground</span>' : '') +
         altH(t) + (note ? '<span class="note">' + note + '</span>' : '') + '</span>' +
@@ -367,7 +438,7 @@
       c.innerHTML = '<div class="card-h"><div><div class="card-n">' + nmH(t) + '</div><div class="card-a">' + altH(t) + '</div></div>' +
         '<button type="button" class="x" data-act="close" aria-label="Close station details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
         '<div class="chips">' + t.lines.map(function (l) { return '<span class="pill"><span class="dot" style="background:' + C[l] + '"></span>' + (S.lang === 'kn' ? '<span lang="kn">' + KN[l] + ' ಮಾರ್ಗ</span>' : l + ' Line') + '</span>'; }).join('') + '</div>' +
-        '<ul>' + facts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + crowdHtml(t.id) + trainsHtml(t.id) +
+        '<ul>' + facts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + nearbyHtml(t) + crowdHtml(t.id) + trainsHtml(t.id) +
         '<div class="card-b"><button type="button" class="pri" data-act="start">Start here</button><button type="button" class="sec2" data-act="end">End here</button><button type="button" class="sec2 full" data-act="tmap">Travel times from here</button></div>';
       c.hidden = false; lg.hidden = true;
     } else { c.hidden = true; lg.hidden = !!S.tmap; }
@@ -385,7 +456,7 @@
     if (!r) return '<p class="sect">Riders</p><p class="fn">No counts yet. This station opened after September 2025.</p>';
     var h = r.slice(3), mx = Math.max.apply(null, h), pk = h.indexOf(mx), bars = '';
     for (var j = 4; j < 24; j++) bars += '<i class="' + (j === pk ? 'pk' : '') + '" style="height:' + Math.max(2, h[j] / mx * 100).toFixed(0) + '%" title="' + clock(j * 60) + ': ' + h[j].toLocaleString('en-IN') + '"></i>';
-    return '<p class="sect">Riders on a typical weekday, Sept 2025</p><p class="fn" style="color:var(--ink2)">About <b>' + (Math.round(r[0] / 100) * 100).toLocaleString('en-IN') + '</b> people tap in here. Busiest hour ' + clock(pk * 60).replace(':00', '') + ' to ' + clock((pk + 1) * 60).replace(':00', '') + '.</p>' +
+    return '<p class="sect">Riders on a typical weekday, Sept 2025</p><p class="fn" style="color:var(--ink-2)">About <b>' + (Math.round(r[0] / 100) * 100).toLocaleString('en-IN') + '</b> people tap in here. Busiest hour ' + clock(pk * 60).replace(':00', '') + ' to ' + clock((pk + 1) * 60).replace(':00', '') + '.</p>' +
       '<div class="spark" role="img" aria-label="Riders by hour, busiest at ' + clock(pk * 60) + '">' + bars + '</div><div class="spark-x"><span>4 am</span><span>noon</span><span>11 pm</span></div>';
   }
   function trainsHtml(id) {
