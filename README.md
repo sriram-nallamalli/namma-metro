@@ -60,7 +60,8 @@ Network as of 14 November 2026: Purple, Green, Yellow and the first section of t
 - Fares: BMRCL's station-count fare rule (14 February 2025) and smart card terms
 - Fonts: [Anek Kannada](https://github.com/EkType/Anek) for headings, map labels and Kannada, and [Public Sans](https://github.com/uswds/public-sans) for body text, both SIL Open Font License, served from this site
 - Icons: [Lucide](https://github.com/lucide-icons/lucide), ISC licence, inlined in the page
-- Colours: line colours from BMRCL; text shades of each line colour worked out to a 7:1 contrast with [Leonardo](https://github.com/adobe/leonardo)
+- Colours: line colours from BMRCL; text shades of each line colour worked out to a 7:1 contrast with [Leonardo](https://github.com/adobe/leonardo); paper and ink neutrals from [Flexoki](https://github.com/kepano/flexoki) (MIT), so the metro lines are the only strong colours on the page
+- Diagram: where the lines meet is drawn with [Pele](https://github.com/kepano/pele) (MIT) by `tools/diagram.mjs`, straight from the station data
 
 ## Tools and repos
 
@@ -75,6 +76,17 @@ python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000.
+
+## Checks
+
+`tools/` holds a check that loads the page with its scripts, uses the planner in English and Kannada, runs [axe-core](https://github.com/dequelabs/axe-core), and checks links, icons and text contrast. It also redraws the line diagram from the data.
+
+```
+cd tools
+npm install
+npm run check
+npm run diagram
+```
 
 ## Spotted a mistake?
 

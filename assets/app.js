@@ -50,7 +50,7 @@
     return 90;
   }
   function clock(m) { var h = Math.floor(m / 60) % 24, mi = m % 60; var ap = h < 12 ? 'am' : 'pm'; var hh = h % 12 || 12; return hh + ':' + (mi < 10 ? '0' : '') + mi + ' ' + ap; }
-  var BANDS = [[15, '#2B1840', '#fff'], [30, '#5B3A80', '#fff'], [45, '#8E6BB5', '#fff'], [60, '#C3AEDC', '#251A30'], [Infinity, '#F1ECF7', '#251A30']];
+  var BANDS = [[15, '#100F0F', '#fff'], [30, '#403E3C', '#fff'], [45, '#6F6E69', '#fff'], [60, '#B7B5AC', '#100F0F'], [Infinity, '#E6E4D9', '#100F0F']];
   function band(min) { for (var j = 0; j < BANDS.length; j++) if (min <= BANDS[j][0]) return BANDS[j]; return BANDS[BANDS.length - 1]; }
   function timesFrom(o, hi) {
     var T = {}; T[o] = { s: 0, line: null }; var q = [o];
@@ -147,7 +147,7 @@
       var t = byId[id];
       var fill = S.sel === id ? '#2B1840' : '#FFFFFF', op = onRoute[id] ? 1 : 0.7;
       if (TT) { fill = id === S.tmap ? '#FFFFFF' : band(TT[id])[1]; op = 1; }
-      var c = el('circle', { cx: t.x, cy: t.y, fill: fill, stroke: '#251A30', opacity: op, 'data-id': id, tabindex: '-1' });
+      var c = el('circle', { cx: t.x, cy: t.y, fill: fill, stroke: '#100F0F', opacity: op, 'data-id': id, tabindex: '-1' });
       var ti = el('title', {}); ti.textContent = t.en + (TT ? ', ' + TT[id] + ' min' : ''); c.appendChild(ti);
       gStations.appendChild(c);
     });
@@ -230,9 +230,9 @@
       });
       if (!(end || best.cost < 20 || (rk <= 2 && best.cost < 100))) return;
       boxes.push(best.b);
-      var tx = el('text', { x: best.x, y: best.y, 'text-anchor': best.a, 'font-family': font, 'font-size': px(fs), 'stroke-width': px(3.2), 'font-weight': end ? 700 : rk <= 3 ? 600 : 400, fill: '#251A30', 'fill-opacity': onRoute[t.id] || rk <= 3 ? 1 : 0.78, class: 'lbl', 'data-id': t.id });
+      var tx = el('text', { x: best.x, y: best.y, 'text-anchor': best.a, 'font-family': font, 'font-size': px(fs), 'stroke-width': px(3.2), 'font-weight': end ? 700 : rk <= 3 ? 600 : 400, fill: '#100F0F', 'fill-opacity': onRoute[t.id] || rk <= 3 ? 1 : 0.78, class: 'lbl', 'data-id': t.id });
       tx.textContent = text;
-      if (mins) { var ts = el('tspan', { 'font-weight': 700, fill: '#5B3A80' }); ts.textContent = mins; tx.appendChild(ts); }
+      if (mins) { var ts = el('tspan', { 'font-weight': 700, fill: '#403E3C' }); ts.textContent = mins; tx.appendChild(ts); }
       frag.appendChild(tx);
     });
     var small = function (list, fs, col, wt, prefix) {
