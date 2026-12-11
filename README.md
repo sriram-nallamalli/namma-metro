@@ -18,7 +18,7 @@ I was on a KSRTC bus from Majestic back to Devanahalli and wondered what the lon
 - **Station details:** first and last trains in each direction, and how many people board there on a typical weekday.
 - **Interactive map** of all lines on their real alignments, with the Pink and Blue lines being built, railway and bus stations, and main road names. Station names in English or Kannada.
 - **When Bengaluru rides:** riders by hour of the day, and the busiest and quietest stations.
-- How the longest possible ride grew from 6 km in 2011 to 51 km today, every line end to end, the ten longest pairs, and a list of what was checked and where it came from.
+- How the longest possible ride grew from 6 km in 2011 to 51 km today, every line end to end, and the ten longest pairs.
 - Works offline once loaded, so the planner still works underground. No account, cookies or tracking.
 
 ## Data
@@ -64,7 +64,7 @@ Network as of 14 November 2026: Purple, Green, Yellow and the first section of t
 
 ## Tools and repos
 
-[docs/TOOLS.md](docs/TOOLS.md) lists 67 open source repos that fit this project, from GTFS tools and map rendering to accessibility checks and civic tech projects to contribute to.
+[docs/TOOLS.md](docs/TOOLS.md) lists 66 open source repos that fit this project, from GTFS tools and map rendering to accessibility checks and civic tech projects to contribute to.
 
 ## Run it locally
 
