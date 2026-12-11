@@ -62,6 +62,13 @@ main.wrap{padding-top:96px}
 .ctrls{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(37,26,48,.12),0 4px 14px rgba(37,26,48,.08);overflow:hidden}
 .ctrls button{width:44px;height:44px;border:0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .ctrls button+button{border-top:1px solid #E6E9E7}
+#layers{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 84px)}
+#layers button{min-height:36px;padding:0 13px 0 30px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.94);font:inherit;font-size:14px;font-weight:500;color:var(--mute);cursor:pointer;position:relative;box-shadow:0 1px 2px rgba(37,26,48,.08)}
+#layers button::before{content:"";position:absolute;left:11px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:4px;border:1.5px solid var(--line);background:#fff}
+#layers button.on{color:var(--ink);border-color:#B9B2C4}
+#layers button.on::before{background:var(--jac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--jac)}
+#layers button:focus-visible{outline:2px solid var(--jac);outline-offset:2px}
+.lbl.road{font-style:italic}
 .ctrls button:hover{background:#F2F4F3}
 #hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(43,24,64,.9);color:#fff;font-size:16px;padding:10px 18px;border-radius:999px;pointer-events:none}
 #legend{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:auto auto;gap:4px 16px;font-size:14px;line-height:18px;background:rgba(255,255,255,.92);border-radius:12px;padding:10px 14px;pointer-events:none;box-shadow:0 1px 2px rgba(37,26,48,.1)}
@@ -194,7 +201,7 @@ footer b{color:#fff;font-weight:600}
 body{font-size:16px}
 .wide{display:none!important}.nar{display:block!important}
 .hero .copy{padding-top:48px}
-#mapbox{min-height:0;height:68vh;border-radius:14px}
+#layers{left:8px;top:8px;gap:5px;max-width:calc(100% - 70px)}#layers button{min-height:32px;font-size:13px;padding:0 10px 0 26px}#layers button::before{left:9px;width:11px;height:11px;margin-top:-5.5px}#mapbox{min-height:0;height:68vh;border-radius:14px}
 .mile{padding:4px 16px}.mile li{grid-template-columns:24px minmax(0,1fr);grid-template-areas:"mk time" "mk what" "mk rec";gap:2px 12px}.mile .rec b{display:inline;font-size:18px;margin-right:6px}
 .lines,.list{padding:4px 16px}
 .lines li{grid-template-columns:minmax(0,1fr)}
