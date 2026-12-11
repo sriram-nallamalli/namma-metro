@@ -58,7 +58,7 @@ Network as of 14 November 2026: Purple, Green, Yellow and the first section of t
 - Ridership: BMRCL hourly gate counts from an RTI request, via [bmrcl-ridership-hourly](https://github.com/Vonter/bmrcl-ridership-hourly) (ODbL)
 - Opening dates: Wikipedia line pages
 - Fares: BMRCL's station-count fare rule (14 February 2025) and smart card terms
-- Fonts: [Anek Kannada](https://github.com/EkType/Anek) for headings, map labels and Kannada, and [Public Sans](https://github.com/uswds/public-sans) for body text, both SIL Open Font License, served from this site
+- Fonts: [Anek Kannada](https://github.com/EkType/Anek) for headings, map labels and Kannada, and [Public Sans](https://github.com/uswds/public-sans) for body text, both SIL Open Font License, served from this site. The Kannada file keeps only the normal width, which halves it from 149 KB to 76 KB
 - Icons: [Lucide](https://github.com/lucide-icons/lucide), ISC licence, inlined in the page
 - Colours: line colours from BMRCL; text shades of each line colour worked out to a 7:1 contrast with [Leonardo](https://github.com/adobe/leonardo); paper and ink neutrals from [Flexoki](https://github.com/kepano/flexoki) (MIT), so the metro lines are the only strong colours on the page
 - Diagram: where the lines meet is drawn with [Pele](https://github.com/kepano/pele) (MIT) by `tools/diagram.mjs`, straight from the station data
@@ -79,14 +79,18 @@ Then open http://localhost:8000.
 
 ## Checks
 
-`tools/` holds a check that loads the page with its scripts, uses the planner in English and Kannada, runs [axe-core](https://github.com/dequelabs/axe-core), and checks links, icons and text contrast. It also redraws the line diagram from the data.
+`tools/` holds the checks and the generators. The site itself has no build step.
 
 ```
 cd tools
 npm install
-npm run check
-npm run diagram
+npm run check     # planner in English and Kannada, map gestures, axe, links, icons, contrast, font coverage
+npm run diagram   # redraws where the lines meet, from the station data
+npm run basemap   # shrinks assets/basemap.svg, and refuses if the map would look any different
+npm run og        # redraws assets/og.png, the share image, from the hero
 ```
+
+`npm run og` also needs Python with `pip install fonttools brotli uharfbuzz`. It shapes the Kannada line with HarfBuzz, the shaper browsers use, because the image renderer joins Kannada letters wrongly.
 
 ## Spotted a mistake?
 

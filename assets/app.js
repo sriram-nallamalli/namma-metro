@@ -295,7 +295,9 @@
   // ---------- panel ----------
   function nm(t) { return S.lang === 'kn' ? t.kn : t.en; }
   function alt(t) { return S.lang === 'kn' ? t.en : t.kn; }
-  function altFont() { return 'inherit'; }
+  // names carry their language, so screen readers switch voice and Kannada gets its own line height
+  function nmH(t) { return '<span lang="' + S.lang + '">' + esc(nm(t)) + '</span>'; }
+  function altH(t) { return '<span class="alt" lang="' + (S.lang === 'kn' ? 'en' : 'kn') + '">' + esc(alt(t)) + '</span>'; }
   var optionsLang = null;
   function drawPanel() {
     // presets
@@ -307,7 +309,7 @@
     if (optionsLang !== S.lang) {
       var opts = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return nm(a).localeCompare(nm(b)); })
         .map(function (t) { return '<option value="' + t.id + '">' + esc(nm(t)) + '</option>'; }).join('');
-      $('sel-from').innerHTML = opts; $('sel-to').innerHTML = opts; optionsLang = S.lang;
+      $('sel-from').innerHTML = opts; $('sel-to').innerHTML = opts; $('sel-from').lang = $('sel-to').lang = S.lang; optionsLang = S.lang;
     }
     $('sel-from').value = S.from; $('sel-to').value = S.to;
     // numbers
@@ -346,8 +348,8 @@
       var big = k === 0 || k === ids.length - 1 || isChange;
       var row; var note = k === 0 && outL ? 'Board the ' + outL + ' Line' : (isChange ? 'Change to the ' + outL + ' Line' : (k === ids.length - 1 && k > 0 ? 'Get off here' : ''));
       row = '<li><span class="rail"><span style="background:' + (inL ? C[inL] : 'transparent') + '"></span><i class="' + (big ? 'big' : '') + '"></i><span style="background:' + (outL ? C[outL] : 'transparent') + '"></span></span>' +
-        '<span class="nm' + (big ? ' b' : '') + '">' + esc(nm(t)) + (t.ug ? '<span class="tag">underground</span>' : '') +
-        '<span class="alt" style="font-family:' + altFont() + '">' + esc(alt(t)) + '</span>' + (note ? '<span class="note">' + note + '</span>' : '') + '</span>' +
+        '<span class="nm' + (big ? ' b' : '') + '">' + nmH(t) + (t.ug ? '<span class="tag">underground</span>' : '') +
+        altH(t) + (note ? '<span class="note">' + note + '</span>' : '') + '</span>' +
         '<span class="km">' + run.toFixed(1) + '</span></li>';
       if (compact && !keys[k]) { hidden++; return; }
       if (hidden) { rows.push('<li class="gap" aria-hidden="true"><span class="rail" style="color:' + C[inL] + '"><span></span></span><span class="nm">' + hidden + (hidden > 1 ? ' stations' : ' station') + '</span></li>'); hidden = 0; }
@@ -362,9 +364,9 @@
       var t = byId[S.sel];
       var facts = [t.ug ? 'Underground station' : 'Elevated or at ground level', 'Open since ' + fmtDate(t.opened)];
       if (t.lines.length > 1) facts.push('Change here between ' + t.lines.join(' and '));
-      c.innerHTML = '<div class="card-h"><div><div class="card-n">' + esc(nm(t)) + '</div><div class="card-a" style="font-family:' + altFont() + '">' + esc(alt(t)) + '</div></div>' +
+      c.innerHTML = '<div class="card-h"><div><div class="card-n">' + nmH(t) + '</div><div class="card-a">' + altH(t) + '</div></div>' +
         '<button type="button" class="x" data-act="close" aria-label="Close station details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-        '<div class="chips">' + t.lines.map(function (l) { return '<span class="pill"><span class="dot" style="background:' + C[l] + '"></span>' + (S.lang === 'kn' ? KN[l] + ' ಮಾರ್ಗ' : l + ' Line') + '</span>'; }).join('') + '</div>' +
+        '<div class="chips">' + t.lines.map(function (l) { return '<span class="pill"><span class="dot" style="background:' + C[l] + '"></span>' + (S.lang === 'kn' ? '<span lang="kn">' + KN[l] + ' ಮಾರ್ಗ</span>' : l + ' Line') + '</span>'; }).join('') + '</div>' +
         '<ul>' + facts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + crowdHtml(t.id) + trainsHtml(t.id) +
         '<div class="card-b"><button type="button" class="pri" data-act="start">Start here</button><button type="button" class="sec2" data-act="end">End here</button><button type="button" class="sec2 full" data-act="tmap">Travel times from here</button></div>';
       c.hidden = false; lg.hidden = true;
@@ -461,16 +463,20 @@
   box.addEventListener('pointerdown', function (e) {
     if (e.target.closest('button, .card, a, #layers')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    ptrs.set(e.pointerId, local(e)); g = null; restart(); g.moved = false;
+    var p = local(e); p.touch = e.pointerType === 'touch';
+    ptrs.set(e.pointerId, p); g = null; restart(); g.moved = false;
   });
   box.addEventListener('pointermove', function (e) {
     if (!ptrs.has(e.pointerId) || !g) return;
-    ptrs.set(e.pointerId, local(e));
+    var was = ptrs.get(e.pointerId), np = local(e); np.touch = was.touch;
+    ptrs.set(e.pointerId, np);
     var ids = Array.from(ptrs.keys());
     if (ids.length === 1) {
       var p = ptrs.get(ids[0]), p0 = g.start.get(ids[0]); if (!p0) return;
       var dx = p.x - p0.x, dy = p.y - p0.y;
       if (!g.moved && Math.hypot(dx, dy) < 5) return;
+      // on a phone one finger scrolls the page, so the map can't trap it; two fingers move the map
+      if (p.touch) { if (Math.hypot(dx, dy) > 10) hint('Use two fingers to move the map'); return; }
       if (!g.moved) { g.moved = true; box.classList.add('dragging'); try { box.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
       live = clampV({ s: g.v0.s, x: g.v0.x + dx, y: g.v0.y + dy }); setTransform(live, false);
     } else {
@@ -493,8 +499,11 @@
   box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   box.addEventListener('dblclick', function (e) { if (e.target.closest('button, .card')) return; var p = local(e); zoomAt(p.x, p.y, 1.8, true); });
   var wheelT = null, hintT = null;
+  function hint(msg) { var h = $('hint'); if (h.textContent !== msg) h.textContent = msg; h.hidden = false; clearTimeout(hintT); hintT = setTimeout(function () { h.hidden = true; }, 1500); }
+  // stop the page scrolling while two fingers move the map
+  box.addEventListener('touchmove', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   box.addEventListener('wheel', function (e) {
-    if (!(e.ctrlKey || e.metaKey)) { var h = $('hint'); h.hidden = false; clearTimeout(hintT); hintT = setTimeout(function () { h.hidden = true; }, 1500); return; }
+    if (!(e.ctrlKey || e.metaKey)) { hint('Hold Ctrl (or ⌘) and scroll to zoom'); return; }
     e.preventDefault(); var p = local(e);
     zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0025), false);
     clearTimeout(wheelT); wheelT = setTimeout(function () { if (live) commit(live, false); }, 160);

@@ -3,9 +3,9 @@
    Icons: Lucide, ISC licence, inlined as an SVG sprite in index.html.
    Neutrals: Flexoki by Steph Ango (MIT), a warm paper-and-ink scale, so the only strong colours on the page are the metro lines.
    Line colours are BMRCL's. The "-ink" shades are those colours darkened to 7:1 on white with Adobe Leonardo, for use as text. */
-@font-face{font-family:'Anek Kannada';font-style:normal;font-display:swap;font-weight:400 800;font-stretch:75% 100%;src:url(fonts/anek-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2026,U+20B9,U+2190-2193,U+2212}
-@font-face{font-family:'Anek Kannada';font-style:normal;font-display:swap;font-weight:400 800;font-stretch:75% 100%;src:url(fonts/anek-kannada.woff2) format('woff2');unicode-range:U+0C80-0CFF,U+200C-200D}
-@font-face{font-family:'Public Sans';font-style:normal;font-display:swap;font-weight:400 800;src:url(fonts/public-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Anek Kannada';font-style:normal;font-display:swap;font-weight:400 800;font-stretch:75% 100%;src:url(fonts/anek-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2026,U+2190-2193,U+2212}
+@font-face{font-family:'Anek Kannada';font-style:normal;font-display:swap;font-weight:400 800;font-stretch:75% 100%;src:url(fonts/anek-kannada.woff2) format('woff2');unicode-range:U+0C80-0CFF,U+200C-200D,U+20B9}
+@font-face{font-family:'Public Sans';font-style:normal;font-display:swap;font-weight:400 800;src:url(fonts/public-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2010-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 
 :root{
 /* night: Flexoki's ink scale, for the hero, footer, buttons and selected states */
@@ -121,7 +121,7 @@ main.wrap{padding-top:72px}
 .maphead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
 .maphead p{margin:12px 0 0;font-size:16px;color:var(--mute);max-width:70ch}
 .plan{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:24px;margin-top:28px;align-items:stretch}
-#mapbox{position:relative;width:100%;min-height:clamp(540px,76vh,860px);overflow:hidden;border-radius:var(--r-lg);background:var(--nt-50);box-shadow:var(--sh-2);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#mapbox{position:relative;width:100%;min-height:clamp(540px,76vh,860px);overflow:hidden;border-radius:var(--r-lg);background:var(--nt-50);box-shadow:var(--sh-2);touch-action:pan-x pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 #mapbox.dragging{cursor:grabbing}
 #maplayer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #maplayer img,#maplayer svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -356,6 +356,12 @@ table.rt td.k{font-size:18px}
 .trip>div{padding:10px}
 footer .wrap{grid-template-columns:minmax(0,1fr);padding:32px 18px 40px}
 }
+/* touch screens: every control at least 44px tall, the size Apple and WCAG 2.5.5 ask for; map layer chips stay at 40 to leave the map visible */
+@media (pointer:coarse){
+.seg button,.times .seg button,.chip,.tool,.more,#tmap button,#jump a,.dl .f a,footer .fl a{min-height:44px}
+.card .x{width:44px;height:44px}
+#layers button{min-height:40px}
+}
 @media (prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}*{transition:none!important}
 .lit{animation:none;stroke-dashoffset:0}.train{display:none}
@@ -367,6 +373,6 @@ html{scroll-behavior:auto}*{transition:none!important}
 
 /* where the lines meet, drawn with Pele */
 .netd{margin:24px 0 0;padding:20px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-1)}
-.netd .pele{display:block;margin:0 auto;--pele-bg:var(--surface);--pele-fg:var(--ink);--pele-fg-on-light:var(--ink);--pele-line:var(--nt-500);--pele-font:var(--f-text);--pele-radius:10px;font-weight:600}
+.netd .pele{display:block;margin:0 auto;--pele-bg:var(--surface);--pele-fg:var(--ink);--pele-fg-on-light:var(--ink);--pele-line:var(--nt-500);--pele-muted:var(--mute);--pele-surface:var(--bg);--pele-surface-alt:var(--sunk);--pele-border:var(--rule-2);--pele-accent:var(--b-ink);--pele-font:var(--f-text);--pele-radius:10px;font-weight:600}
 .netd .pele-edge-label text{font-weight:500;fill:var(--ink-2)}
 .netd figcaption{margin-top:14px;font-size:15px;color:var(--mute);max-width:60ch}

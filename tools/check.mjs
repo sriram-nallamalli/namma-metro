@@ -23,6 +23,9 @@ const dom = await JSDOM.fromFile(root + 'index.html', {
     w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
     w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
     w.scrollTo = () => {};
+    // jsdom has no layout; give the map a phone-sized box so pans and zooms have room to move
+    const rect = w.Element.prototype.getBoundingClientRect;
+    w.Element.prototype.getBoundingClientRect = function () { return this.id === 'mapbox' ? { left: 0, top: 0, right: 390, bottom: 560, width: 390, height: 560, x: 0, y: 0 } : rect.call(this); };
   },
 });
 await new Promise(r => dom.window.addEventListener('load', r));
@@ -43,6 +46,24 @@ ok(d.getElementById('o-km').textContent !== '51.0', `changing From updates the r
 d.querySelector('#g-stations circle').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
 await new Promise(r => setTimeout(r, 150));
 ok(!d.getElementById('card').hidden, 'tapping a station opens its card');
+// Kannada carries its language, so screen readers switch voice and the Kannada line height applies
+ok(d.querySelector('#strip .nm [lang="kn"]') && from.lang === 'kn' && d.querySelector('#card .card-n [lang="kn"]'),
+  'Kannada names are marked lang="kn" in the ride list, the station lists and the card');
+d.querySelector('#card [data-act="close"]').click();
+
+// map gestures: on a phone one finger scrolls the page, two fingers move the map, a mouse drags it
+const box = d.getElementById('mapbox'), layer = d.getElementById('maplayer');
+const ptr = (type, id, kind, x, y) => box.dispatchEvent(new w.PointerEvent(type, { bubbles: true, pointerId: id, pointerType: kind, clientX: x, clientY: y, button: 0 }));
+let t0 = layer.style.transform;
+ptr('pointerdown', 1, 'touch', 100, 100); ptr('pointermove', 1, 'touch', 100, 170); ptr('pointerup', 1, 'touch', 100, 170);
+ok(layer.style.transform === t0 && /two fingers/.test(d.getElementById('hint').textContent), 'one finger on the map leaves it still and says to use two fingers');
+ptr('pointerdown', 2, 'touch', 100, 100); ptr('pointerdown', 3, 'touch', 200, 100);
+ptr('pointermove', 2, 'touch', 100, 160); ptr('pointermove', 3, 'touch', 200, 160);
+ok(layer.style.transform !== t0, 'two fingers move the map');
+ptr('pointerup', 2, 'touch', 100, 160); ptr('pointerup', 3, 'touch', 200, 160);
+t0 = layer.style.transform;
+ptr('pointerdown', 4, 'mouse', 300, 300); ptr('pointermove', 4, 'mouse', 360, 300); ptr('pointerup', 4, 'mouse', 360, 300);
+ok(layer.style.transform !== t0, 'a mouse drag moves the map');
 
 // structure
 const missing = [...d.querySelectorAll('use')].map(u => u.getAttribute('href')).filter(h => h.startsWith('#') && !d.querySelector(h));
@@ -70,6 +91,23 @@ const pairs = [['ink', 'bg'], ['ink-2', 'bg'], ['mute', 'bg'], ['mute', 'surface
   ['p-ink', 'surface'], ['g-ink', 'surface'], ['y-ink', 'surface'], ['k-ink', 'surface'], ['b-ink', 'surface'], ['lake-ink', 'surface'],
   ['ok', 'ok-50'], ['warn', 'warn-50'], ['info', 'info-50'], ['ink', 'y']];
 for (const [f, b] of pairs) { const r = ratio(tok[f], tok[b]); ok(r >= 4.5, `contrast ${f} on ${b}: ${r.toFixed(2)}`); }
+
+// every character a font file is asked for is in that file (the rupee sign once fell through to the system font)
+const fontkit = require('fontkit');
+const strip = t => t.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const used = new Set([...strip(readFileSync(root + 'index.html', 'utf8') + readFileSync(root + 'assets/data.js', 'utf8') + readFileSync(root + 'assets/app.js', 'utf8'))].filter(c => c.codePointAt(0) > 127));
+const faces = [...css.matchAll(/@font-face\{[^}]*src:url\(([^)]+)\)[^}]*unicode-range:([^;}]+)/g)].map(m => ({
+  file: m[1], font: fontkit.openSync(root + 'assets/' + m[1]),
+  ranges: m[2].split(',').map(r => r.trim().slice(2).split('-').map(h => parseInt(h, 16))).map(([a, b]) => [a, b ?? a]),
+}));
+const missingGlyphs = [];
+for (const f of faces) for (const c of used) {
+  const cp = c.codePointAt(0);
+  if (f.ranges.some(([a, b]) => cp >= a && cp <= b) && !f.font.hasGlyphForCodePoint(cp)) missingGlyphs.push(`${f.file} lacks ${c} U+${cp.toString(16).toUpperCase()}`);
+}
+ok(missingGlyphs.length === 0, `each font has every character its unicode-range claims (${missingGlyphs.slice(0, 4).join('; ') || used.size + ' characters checked'})`);
+const kn = [...used].filter(c => /[\u0C80-\u0CFF]/.test(c));
+ok(kn.every(c => faces.some(f => f.font.hasGlyphForCodePoint(c.codePointAt(0)))), `every Kannada letter used has a font (${kn.length} letters)`);
 
 dom.window.close();
 console.log(fails.length ? `\n${fails.length} failed` : '\nall checks passed');
