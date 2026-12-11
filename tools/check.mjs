@@ -54,6 +54,13 @@ ok(/Leave Whitefield by 10:31 pm Monday to Saturday/.test((d.getElementById('o-l
   d.querySelector('#card [data-act="close"]').click();
   pick('whitefield', 'bommasandra'); await new Promise(r => setTimeout(r, 50));
 }
+ok(/timetable data of 5 December 2026/.test((d.getElementById('o-last') || {}).textContent || ''), 'the last train line says which timetable it comes from');
+ok(/1800 425 12345/.test((d.getElementById('o-help') || {}).textContent || '') && (d.querySelector('#o-help a[href="tel:180042512345"]') !== null), 'the ride panel gives BMRCL\'s free helpline as a link that dials');
+// colour is not the only cue: Purple and Pink look alike to riders with protanopia, so each line visible on the map carries its name
+{
+  const tags = [...d.querySelectorAll('#g-labels .ltag')].map(g => g.textContent);
+  ok(['Purple', 'Green', 'Yellow', 'Pink'].every(l => tags.includes(l)), `each line is named on the map (${tags.join(', ') || 'none'})`);
+}
 d.getElementById('l-kn').click();
 const from = d.getElementById('sel-from');
 from.value = from.options[5].value; from.dispatchEvent(new w.Event('change', { bubbles: true }));

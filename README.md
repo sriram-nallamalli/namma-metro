@@ -12,11 +12,11 @@ I was on a KSRTC bus from Majestic back to Devanahalli and wondered what the lon
 
 ## What's on the page
 
-- **Ride planner** for any pair of stations: distance, stops, changes, token and smart card fares, time on the trains, and time with average waits at peak or off-peak. It says which way to board and change (towards Whitefield, towards Bommasandra), and the latest time to leave and still catch every connecting last train.
+- **Ride planner** for any pair of stations: distance, stops, changes, token and smart card fares, time on the trains, and time with average waits at peak or off-peak. It says which way to board and change (towards Whitefield, towards Bommasandra), and the latest time to leave and still catch every connecting last train. The panel also gives BMRCL's free helpline, 1800 425 12345, as a number you can tap.
 - **Nearest station:** one tap finds the closest station to you. Your location is worked out in the browser and never sent anywhere.
 - **Travel-time map:** pick a station and every other station is coloured by how many minutes away it is.
 - **Station details:** first and last trains in each direction, railway and bus stations within 700 m, and how many people board there on a typical weekday.
-- **Interactive map** of all lines on their real alignments, with the Pink and Blue lines being built, railway and bus stations, and main road names. Station names in English or Kannada, starting in Kannada when your phone is set to Kannada.
+- **Interactive map** of all lines on their real alignments, with the Pink and Blue lines being built, railway and bus stations, and main road names. Station names in English or Kannada, starting in Kannada when your phone is set to Kannada. Each line carries its name on the map as well as its colour, because Purple and Pink look almost the same to people with red-weak colour vision.
 - **When Bengaluru rides:** riders by hour of the day, and the busiest and quietest stations.
 - How the longest possible ride grew from 6 km in 2011 to 51 km today, every line end to end, and the ten longest pairs.
 - Works offline once loaded, so the planner still works underground. No account, cookies or tracking.

@@ -377,3 +377,5 @@ html{scroll-behavior:auto}*{transition:none!important}
 .netd .pele{display:block;margin:0 auto;--pele-bg:var(--surface);--pele-fg:var(--ink);--pele-fg-on-light:var(--ink);--pele-line:var(--nt-500);--pele-muted:var(--mute);--pele-surface:var(--bg);--pele-surface-alt:var(--sunk);--pele-border:var(--rule-2);--pele-accent:var(--b-ink);--pele-font:var(--f-text);--pele-radius:10px;font-weight:600}
 .netd .pele-edge-label text{font-weight:500;fill:var(--ink-2)}
 .netd figcaption{margin-top:14px;font-size:15px;color:var(--mute);max-width:60ch}
+.ltag{pointer-events:none}
+#o-help{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--mute)}#o-help a{color:var(--ink-2);text-underline-offset:2px;white-space:nowrap}

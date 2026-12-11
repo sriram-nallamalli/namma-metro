@@ -31,6 +31,13 @@
       ORDER[L] = { pos: pos, ends: ends };
     });
   })();
+  // A few points along each line, so the map can name each line where it runs (colour alone fails for some colour-blind riders: Purple and Pink look alike with protanopia).
+  var LMID = {};
+  RAW.E.forEach(function (e) {
+    var n = (e[4].match(/-?[\d.]+/g) || []).map(Number); if (n.length < 4) return;
+    var k = Math.floor(n.length / 4) * 2;
+    (LMID[e[2]] = LMID[e[2]] || []).push([n[k], n[k + 1]]);
+  });
   // Metres per map unit, fitted from the stations' coordinates, so the card can say how far a railway or bus station is.
   var MPU = (function () {
     var ids = Object.keys(byId), n = ids.length, mx = 0, mo = 0, my = 0, ma = 0, sxl = 0, sll = 0;
@@ -269,8 +276,43 @@
     var kn = S.lang === 'kn'; var cwf = kn ? 0.74 : 0.52;
     var frag = document.createDocumentFragment();
     var font = "'Anek Kannada', system-ui, sans-serif";
+    // Name each line on the map once, beside a stretch where no other line runs close by. Placed after the ends and
+    // interchanges are named and before the other stations, so a line name wins over a minor station name.
+    var tagsDone = false;
+    // Other lines' points, including the dashed stretches being built, so a name never sits where two colours meet.
+    var OTHER = [];
+    Object.keys(LMID).forEach(function (O) { LMID[O].forEach(function (q) { OTHER.push([q[0], q[1], O]); }); });
+    if (S.layers.fut) FUT.forEach(function (f) { var n = (f.d.match(/-?[\d.]+/g) || []).map(Number); for (var k = 0; k + 1 < n.length; k += 6) OTHER.push([n[k], n[k + 1], 'fut']); });
+    var placeTags = function () {
+      tagsDone = true;
+      Object.keys(LMID).sort(function (a, b) { return LMID[a].length - LMID[b].length; }).forEach(function (L) {
+        if (!C[L] || !KN[L]) return;
+        var text = kn ? KN[L] : L, fs = 11, W = text.length * fs * (kn ? 0.74 : 0.56) + 20, H = 16, w = px(W), hg = px(H), gap = px(5);
+        var cx = (ux0 + ux1) / 2, cy = (uy0 + uy1) / 2, best = null, inset = px(10);
+        LMID[L].forEach(function (m) {
+          var far = Infinity;
+          OTHER.forEach(function (q) { if (q[2] === L) return; var d = Math.hypot(q[0] - m[0], q[1] - m[1]); if (d < far) far = d; });
+          [[0, -(hg / 2 + gap)], [0, hg / 2 + gap], [w / 2 + gap, 0], [-(w / 2 + gap), 0], [w / 2 + gap, -(hg / 2 + gap)], [-(w / 2 + gap), -(hg / 2 + gap)], [w / 2 + gap, hg / 2 + gap], [-(w / 2 + gap), hg / 2 + gap]].forEach(function (o, k) {
+            var x = m[0] + o[0], y = m[1] + o[1], b = [x - w / 2, y - hg / 2, x + w / 2, y + hg / 2];
+            if (b[0] < ux0 + inset || b[2] > ux1 - inset || b[1] < uy0 + inset || b[3] > uy1 - inset || hit(b)) return;
+            var score = Math.min(far / px(1), 90) - lineHits(b) * 3 - Math.hypot(x - cx, y - cy) / px(1) * 0.02 - k * 0.1;
+            if (!best || score > best.score) best = { score: score, x: x, y: y, b: b };
+          });
+        });
+        if (!best) return;
+        boxes.push(best.b);
+        var g = el('g', { class: 'ltag', 'data-line': L, transform: 'translate(' + best.x + ' ' + best.y + ') scale(' + px(1) + ')' });
+        g.appendChild(el('rect', { x: -W / 2, y: -H / 2, width: W, height: H, rx: H / 2, fill: '#FFFCF0', stroke: C[L], 'stroke-width': 2 }));
+        g.appendChild(el('circle', { cx: -W / 2 + 9, cy: 0, r: 3.5, fill: C[L] }));
+        var tt = el('text', { x: -W / 2 + 16, y: 3.8, 'font-family': font, 'font-size': fs, 'font-weight': 650, fill: '#100F0F' });
+        if (kn) tt.setAttribute('lang', 'kn');
+        tt.textContent = text; g.appendChild(tt);
+        frag.appendChild(g);
+      });
+    };
     vis.forEach(function (t) {
       var rk = rank(t), end = rk === 0, fs = end ? 14 : rk <= 3 ? 12.5 : 12;
+      if (rk > 3 && !tagsDone) placeTags();
       var text = kn ? t.knShort : t.short; var mins = TT && t.id !== S.tmap ? ' ' + TT[t.id] + ' min' : '';
       var w = px((text.length + mins.length * 0.9) * fs * cwf * (rk <= 3 ? 1.05 : 1)), hg = px(fs * 1.15), r = px(dotR(t.id) + 4);
       var cand = [[r, hg * 0.35, 'start'], [-r, hg * 0.35, 'end'], [r * 0.75, -r * 0.75, 'start'], [-r * 0.75, -r * 0.75, 'end'], [r * 0.75, r * 0.75 + hg * 0.7, 'start'], [-r * 0.75, r * 0.75 + hg * 0.7, 'end'], [0, -r - px(2), 'middle'], [0, r + hg * 0.85, 'middle']];
@@ -290,6 +332,7 @@
       if (mins) { var ts = el('tspan', { 'font-weight': 700, fill: '#403E3C' }); ts.textContent = mins; tx.appendChild(ts); }
       frag.appendChild(tx);
     });
+    if (!tagsDone) placeTags();
     var small = function (list, fs, col, wt, prefix) {
       list.forEach(function (p) {
         if (p.x < ux0 || p.x > ux1 || p.y < uy0 || p.y > uy1) return;
@@ -363,7 +406,7 @@
     var parts = groups.map(function (g) { return (g.r.exact ? 'by ' : 'by about ') + clock(g.r.t) + ' ' + when(g.ds); });
     var list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
     return '<b>Last train</b>Leave ' + termH(byId[S.from]) + ' ' + list + '.' +
-      (legs.length > 1 ? ' This includes time to change trains.' : '') + ' Check station notices on festival days.';
+      (legs.length > 1 ? ' This includes time to change trains.' : '') + ' From the timetable data of 5 December 2026. Check station notices on festival days.';
   }
   function altH(t) { return '<span class="alt" lang="' + (S.lang === 'kn' ? 'en' : 'kn') + '">' + esc(alt(t)) + '</span>'; }
   var optionsLang = null;
