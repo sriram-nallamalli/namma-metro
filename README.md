@@ -62,7 +62,7 @@ Network as of 14 November 2026: Purple, Green, Yellow and the first section of t
 
 ## Tools and repos
 
-[docs/TOOLS.md](docs/TOOLS.md) lists 67 open source repos that fit this project, from GTFS tools and map rendering to accessibility checks and civic tech projects to contribute to.
+[docs/TOOLS.md](docs/TOOLS.md) lists 66 open source repos that fit this project, from GTFS tools and map rendering to accessibility checks and civic tech projects to contribute to.
 
 ## Run it locally
 
