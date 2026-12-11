@@ -18,6 +18,67 @@
     (adj[e[1]] = adj[e[1]] || []).push(Object.assign({ to: e[0] }, o));
   });
   for (var i = 0; i < RAW.P.length; i += 2) pts.push([RAW.P[i], RAW.P[i + 1]]);
+  // Station order along each line, so a ride can name its direction ("towards Whitefield") the way platform signs do.
+  var ORDER = {};
+  (function () {
+    var nb = {};
+    RAW.E.forEach(function (e) { var g = nb[e[2]] = nb[e[2]] || {}; (g[e[0]] = g[e[0]] || []).push(e[1]); (g[e[1]] = g[e[1]] || []).push(e[0]); });
+    Object.keys(nb).forEach(function (L) {
+      var g = nb[L], ends = Object.keys(g).filter(function (k) { return g[k].length === 1; });
+      if (ends.length !== 2) return;
+      var pos = {}, prev = null, cur = ends[0], n = 0;
+      while (cur && !(cur in pos)) { pos[cur] = n++; var nx = g[cur].filter(function (k) { return k !== prev; })[0]; prev = cur; cur = nx; }
+      ORDER[L] = { pos: pos, ends: ends };
+    });
+  })();
+  // A few points along each line, so the map can name each line where it runs (colour alone fails for some colour-blind riders: Purple and Pink look alike with protanopia).
+  var LMID = {};
+  RAW.E.forEach(function (e) {
+    var n = (e[4].match(/-?[\d.]+/g) || []).map(Number); if (n.length < 4) return;
+    var k = Math.floor(n.length / 4) * 2;
+    (LMID[e[2]] = LMID[e[2]] || []).push([n[k], n[k + 1]]);
+  });
+  // Metres per map unit, fitted from the stations' coordinates, so the card can say how far a railway or bus station is.
+  var MPU = (function () {
+    var ids = Object.keys(byId), n = ids.length, mx = 0, mo = 0, my = 0, ma = 0, sxl = 0, sll = 0;
+    ids.forEach(function (k) { var t = byId[k]; mx += t.x / n; mo += t.lon / n; my += t.y / n; ma += t.lat / n; });
+    ids.forEach(function (k) { var t = byId[k]; sxl += (t.x - mx) * (t.lon - mo); sll += (t.lon - mo) * (t.lon - mo); });
+    return 111320 * Math.cos(ma * Math.PI / 180) / (sxl / sll);
+  })();
+  function nearbyHtml(t) {
+    var near = (RAW.Q || []).filter(function (q) { return q.t === 'rail' || q.t === 'bus'; })
+      .map(function (q) { return { q: q, m: Math.hypot(q.x - t.x, q.y - t.y) * MPU }; })
+      .filter(function (x) { return x.m <= 700; }).sort(function (a, b) { return a.m - b.m; });
+    if (!near.length) return '';
+    return '<p class="sect">Trains and buses nearby</p><ul>' + near.map(function (x) {
+      var kind = x.q.t === 'rail' ? ' railway station' : /bus station$/i.test(x.q.en) ? '' : ' bus station', name = S.lang === 'kn' && x.q.kn ? '<span lang="kn">' + esc(x.q.kn) + '</span>' : esc(x.q.en);
+      return '<li>' + name + kind + ', ' + (x.m < 150 ? 'next to this station' : 'about ' + Math.round(x.m / 100) * 100 + ' m away') + '</li>';
+    }).join('') + '</ul><p class="fn">Distances are in a straight line. The walk can be longer.</p>';
+  }
+  function towards(line, a, b) { var o = ORDER[line]; if (!o || !(a in o.pos) || !(b in o.pos)) return null; return o.pos[b] > o.pos[a] ? o.ends[1] : o.ends[0]; }
+  // Last train from station a on this line that still reaches station b, in minutes after midnight.
+  function lastDep(day, a, line, b) {
+    var o = ORDER[line], f = RAW.FL && RAW.FL[a] && RAW.FL[a][day]; if (!o || !f) return null;
+    var pa = o.pos[a], pb = o.pos[b], best = null;
+    f.forEach(function (r) {
+      if (r[0] !== line || !(r[1] in o.pos)) return;
+      var pd = o.pos[r[1]];
+      if ((pd - pa) * (pb - pa) > 0 && Math.abs(pd - pa) >= Math.abs(pb - pa) && (best === null || r[3] > best)) best = r[3];
+    });
+    return best;
+  }
+  // Latest time to leave the first station and still make every connection, working back from the final leg.
+  function lastLeave(legs, day) {
+    var need = Infinity, exact = true;
+    for (var j = legs.length - 1; j >= 0; j--) {
+      var L = legs[j], ld = lastDep(day, L.a, L.line, L.b);
+      if (ld === null || L.secs === null) return null;
+      var dep = Math.min(ld, need - L.secs / 60);
+      if (j === 0) exact = dep === ld;
+      need = dep - 2;
+    }
+    return { t: Math.floor(dep), exact: exact };
+  }
   var all = (function () {
     var xs = [], ys = [];
     Object.keys(byId).forEach(function (k) { xs.push(byId[k].x); ys.push(byId[k].y); });
@@ -50,7 +111,7 @@
     return 90;
   }
   function clock(m) { var h = Math.floor(m / 60) % 24, mi = m % 60; var ap = h < 12 ? 'am' : 'pm'; var hh = h % 12 || 12; return hh + ':' + (mi < 10 ? '0' : '') + mi + ' ' + ap; }
-  var BANDS = [[15, '#2B1840', '#fff'], [30, '#5B3A80', '#fff'], [45, '#8E6BB5', '#fff'], [60, '#C3AEDC', '#251A30'], [Infinity, '#F1ECF7', '#251A30']];
+  var BANDS = [[15, '#100F0F', '#fff'], [30, '#403E3C', '#fff'], [45, '#6F6E69', '#fff'], [60, '#B7B5AC', '#100F0F'], [Infinity, '#E6E4D9', '#100F0F']];
   function band(min) { for (var j = 0; j < BANDS.length; j++) if (min <= BANDS[j][0]) return BANDS[j]; return BANDS[BANDS.length - 1]; }
   function timesFrom(o, hi) {
     var T = {}; T[o] = { s: 0, line: null }; var q = [o];
@@ -76,7 +137,8 @@
   function money(v) { return v.toFixed(2).replace(/\.00$/, ''); }
 
   // ---------- state ----------
-  var S = { from: 'whitefield', to: 'bommasandra', lang: 'en', period: 'peak', sel: null, v: { s: 0.5, x: 0, y: 0 }, cw: 0, ch: 0, layers: { fut: true, poi: true, roads: true }, tmap: null, full: false };
+  // Station names start in Kannada when the phone or browser is set to Kannada; the switch still changes them.
+  var S = { from: 'whitefield', to: 'bommasandra', lang: [].slice.call(navigator.languages || [navigator.language || '']).some(function (l) { return /^kn(-|$)/i.test(l); }) ? 'kn' : 'en', period: 'peak', sel: null, v: { s: 0.5, x: 0, y: 0 }, cw: 0, ch: 0, layers: { fut: true, poi: true, roads: true }, tmap: null, full: false };
   (function readHash() {
     var m = /from=([\w-]+).*to=([\w-]+)/.exec(location.hash || '');
     if (m && byId[m[1]] && byId[m[2]]) { S.from = m[1]; S.to = m[2]; }
@@ -101,9 +163,12 @@
   }
   function fitV(b, pad) {
     var p = pad || 48; var L = limits();
-    var s = Math.min((S.cw - 2 * p) / Math.max(40, b[2] - b[0]), (S.ch - 2 * p) / Math.max(40, b[3] - b[1]));
+    // keep the fitted area clear of the zoom buttons on the right, so end names aren't drawn under them;
+    // on a narrow map the side margins shrink to pay for it, so the ride isn't drawn any smaller
+    var cr = 56, ph = S.cw < 520 ? 20 : p;
+    var s = Math.min((S.cw - 2 * ph - cr) / Math.max(40, b[2] - b[0]), (S.ch - 2 * p) / Math.max(40, b[3] - b[1]));
     s = Math.max(L.min, Math.min(L.max, s));
-    return clampV({ s: s, x: S.cw / 2 - s * (b[0] + b[2]) / 2, y: S.ch / 2 - s * (b[1] + b[3]) / 2 });
+    return clampV({ s: s, x: (S.cw - cr) / 2 - s * (b[0] + b[2]) / 2, y: S.ch / 2 - s * (b[1] + b[3]) / 2 });
   }
   function routeBox(a, b) {
     var st = route(a, b); var ids = st.length ? [st[0].a].concat(st.map(function (x) { return x.b; })) : [a];
@@ -147,7 +212,7 @@
       var t = byId[id];
       var fill = S.sel === id ? '#2B1840' : '#FFFFFF', op = onRoute[id] ? 1 : 0.7;
       if (TT) { fill = id === S.tmap ? '#FFFFFF' : band(TT[id])[1]; op = 1; }
-      var c = el('circle', { cx: t.x, cy: t.y, fill: fill, stroke: '#251A30', opacity: op, 'data-id': id, tabindex: '-1' });
+      var c = el('circle', { cx: t.x, cy: t.y, fill: fill, stroke: '#100F0F', opacity: op, 'data-id': id, tabindex: '-1' });
       var ti = el('title', {}); ti.textContent = t.en + (TT ? ', ' + TT[id] + ' min' : ''); c.appendChild(ti);
       gStations.appendChild(c);
     });
@@ -195,6 +260,20 @@
       c.setAttribute('r', dotR(id) / s); c.setAttribute('stroke-width', (end ? 3 : ix ? 2.2 : 1.4) / s);
     });
   }
+  // width of a label in screen pixels: measured with the real font where the browser can, estimated where it can't
+  var mctx = null, mcache = {};
+  function textW(t, fs, wt, font, guess) {
+    if (!t) return 0;
+    var k = wt + '|' + font + '|' + t;
+    if (mcache[k] == null) {
+      if (mctx === null) { try { mctx = typeof OffscreenCanvas !== 'undefined' && new OffscreenCanvas(1, 1).getContext('2d') || false; } catch (e) { mctx = false; } }
+      var m = mctx ? (mctx.font = wt + ' 100px ' + font, mctx.measureText(t).width / 100) : 0;
+      mcache[k] = m > 0 ? m : t.length * guess;
+    }
+    return mcache[k] * fs;
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { mcache = {}; if (S.cw) drawLabels(); });
+
   function drawLabels() {
     var s = S.v.s, v = S.v;
     var ux0 = -v.x / s, uy0 = -v.y / s, ux1 = (S.cw - v.x) / s, uy1 = (S.ch - v.y) / s;
@@ -213,11 +292,46 @@
     vis.sort(function (a, b) { return rank(a) - rank(b); });
     var kn = S.lang === 'kn'; var cwf = kn ? 0.74 : 0.52;
     var frag = document.createDocumentFragment();
-    var font = "'Anek Kannada', system-ui, sans-serif";
+    var font = kn ? "'Noto Sans Kannada', system-ui, sans-serif" : "'Anek Kannada', 'Noto Sans Kannada', system-ui, sans-serif";
+    // Name each line on the map once, beside a stretch where no other line runs close by. Placed after the ends and
+    // interchanges are named and before the other stations, so a line name wins over a minor station name.
+    var tagsDone = false;
+    // Other lines' points, including the dashed stretches being built, so a name never sits where two colours meet.
+    var OTHER = [];
+    Object.keys(LMID).forEach(function (O) { LMID[O].forEach(function (q) { OTHER.push([q[0], q[1], O]); }); });
+    if (S.layers.fut) FUT.forEach(function (f) { var n = (f.d.match(/-?[\d.]+/g) || []).map(Number); for (var k = 0; k + 1 < n.length; k += 6) OTHER.push([n[k], n[k + 1], 'fut']); });
+    var placeTags = function () {
+      tagsDone = true;
+      Object.keys(LMID).sort(function (a, b) { return LMID[a].length - LMID[b].length; }).forEach(function (L) {
+        if (!C[L] || !KN[L]) return;
+        var text = kn ? KN[L] : L, fs = 11, W = text.length * fs * (kn ? 0.74 : 0.56) + 20, H = 16, w = px(W), hg = px(H), gap = px(5);
+        var cx = (ux0 + ux1) / 2, cy = (uy0 + uy1) / 2, best = null, inset = px(10);
+        LMID[L].forEach(function (m) {
+          var far = Infinity;
+          OTHER.forEach(function (q) { if (q[2] === L) return; var d = Math.hypot(q[0] - m[0], q[1] - m[1]); if (d < far) far = d; });
+          [[0, -(hg / 2 + gap)], [0, hg / 2 + gap], [w / 2 + gap, 0], [-(w / 2 + gap), 0], [w / 2 + gap, -(hg / 2 + gap)], [-(w / 2 + gap), -(hg / 2 + gap)], [w / 2 + gap, hg / 2 + gap], [-(w / 2 + gap), hg / 2 + gap]].forEach(function (o, k) {
+            var x = m[0] + o[0], y = m[1] + o[1], b = [x - w / 2, y - hg / 2, x + w / 2, y + hg / 2];
+            if (b[0] < ux0 + inset || b[2] > ux1 - inset || b[1] < uy0 + inset || b[3] > uy1 - inset || hit(b)) return;
+            var score = Math.min(far / px(1), 90) - lineHits(b) * 3 - Math.hypot(x - cx, y - cy) / px(1) * 0.02 - k * 0.1;
+            if (!best || score > best.score) best = { score: score, x: x, y: y, b: b };
+          });
+        });
+        if (!best) return;
+        boxes.push(best.b);
+        var g = el('g', { class: 'ltag', 'data-line': L, transform: 'translate(' + best.x + ' ' + best.y + ') scale(' + px(1) + ')' });
+        g.appendChild(el('rect', { x: -W / 2, y: -H / 2, width: W, height: H, rx: H / 2, fill: '#FFFCF0', stroke: C[L], 'stroke-width': 2 }));
+        g.appendChild(el('circle', { cx: -W / 2 + 9, cy: 0, r: 3.5, fill: C[L] }));
+        var tt = el('text', { x: -W / 2 + 16, y: 3.8, 'font-family': font, 'font-size': fs, 'font-weight': 650, fill: '#100F0F' });
+        if (kn) tt.setAttribute('lang', 'kn');
+        tt.textContent = text; g.appendChild(tt);
+        frag.appendChild(g);
+      });
+    };
     vis.forEach(function (t) {
       var rk = rank(t), end = rk === 0, fs = end ? 14 : rk <= 3 ? 12.5 : 12;
+      if (rk > 3 && !tagsDone) placeTags();
       var text = kn ? t.knShort : t.short; var mins = TT && t.id !== S.tmap ? ' ' + TT[t.id] + ' min' : '';
-      var w = px((text.length + mins.length * 0.9) * fs * cwf * (rk <= 3 ? 1.05 : 1)), hg = px(fs * 1.15), r = px(dotR(t.id) + 4);
+      var w = px(textW(text, fs, end ? 700 : rk <= 3 ? 600 : 400, font, cwf) + textW(mins, fs, 700, font, 0.47) + 3), hg = px(fs * 1.15), r = px(dotR(t.id) + 4);
       var cand = [[r, hg * 0.35, 'start'], [-r, hg * 0.35, 'end'], [r * 0.75, -r * 0.75, 'start'], [-r * 0.75, -r * 0.75, 'end'], [r * 0.75, r * 0.75 + hg * 0.7, 'start'], [-r * 0.75, r * 0.75 + hg * 0.7, 'end'], [0, -r - px(2), 'middle'], [0, r + hg * 0.85, 'middle']];
       var best = null;
       cand.forEach(function (c, k) {
@@ -230,11 +344,12 @@
       });
       if (!(end || best.cost < 20 || (rk <= 2 && best.cost < 100))) return;
       boxes.push(best.b);
-      var tx = el('text', { x: best.x, y: best.y, 'text-anchor': best.a, 'font-family': font, 'font-size': px(fs), 'stroke-width': px(3.2), 'font-weight': end ? 700 : rk <= 3 ? 600 : 400, fill: '#251A30', 'fill-opacity': onRoute[t.id] || rk <= 3 ? 1 : 0.78, class: 'lbl', 'data-id': t.id });
+      var tx = el('text', { x: best.x, y: best.y, 'text-anchor': best.a, 'font-family': font, 'font-size': px(fs), 'stroke-width': px(3.2), 'font-weight': end ? 700 : rk <= 3 ? 600 : 400, fill: '#100F0F', 'fill-opacity': onRoute[t.id] || rk <= 3 ? 1 : 0.78, class: 'lbl', 'data-id': t.id });
       tx.textContent = text;
-      if (mins) { var ts = el('tspan', { 'font-weight': 700, fill: '#5B3A80' }); ts.textContent = mins; tx.appendChild(ts); }
+      if (mins) { var ts = el('tspan', { 'font-weight': 700, fill: '#403E3C' }); ts.textContent = mins; tx.appendChild(ts); }
       frag.appendChild(tx);
     });
+    if (!tagsDone) placeTags();
     var small = function (list, fs, col, wt, prefix) {
       list.forEach(function (p) {
         if (p.x < ux0 || p.x > ux1 || p.y < uy0 || p.y > uy1) return;
@@ -295,7 +410,22 @@
   // ---------- panel ----------
   function nm(t) { return S.lang === 'kn' ? t.kn : t.en; }
   function alt(t) { return S.lang === 'kn' ? t.en : t.kn; }
-  function altFont() { return 'inherit'; }
+  // names carry their language, so screen readers switch voice and Kannada gets its own line height
+  function nmH(t) { return '<span lang="' + S.lang + '">' + esc(nm(t)) + '</span>'; }
+  function termH(t) { return '<span lang="' + S.lang + '">' + esc(S.lang === 'kn' ? t.knShort : t.short) + '</span>'; }
+  var DAYS = [['monday', 'on Mondays'], ['weekday', 'Tuesday to Saturday'], ['sunday', 'on Sundays']];
+  function lastHtml(legs) {
+    var got = DAYS.map(function (d) { return { d: d, r: lastLeave(legs, d[0]) }; }).filter(function (x) { return x.r; });
+    if (!got.length) return '';
+    var groups = [];
+    got.forEach(function (x) { var g = groups[groups.length - 1]; if (g && g.r.t === x.r.t && g.r.exact === x.r.exact) g.ds.push(x.d); else groups.push({ r: x.r, ds: [x.d] }); });
+    var when = function (ds) { if (ds.length === 3) return 'every day'; if (ds.length === 2 && ds[0][0] === 'monday') return 'Monday to Saturday'; return ds.map(function (d) { return d[1]; }).join(' and '); };
+    var parts = groups.map(function (g) { return (g.r.exact ? 'by ' : 'by about ') + clock(g.r.t) + ' ' + when(g.ds); });
+    var list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
+    return '<b>Last train</b>Leave ' + termH(byId[S.from]) + ' ' + list + '.' +
+      (legs.length > 1 ? ' This includes time to change trains.' : '') + ' From the timetable data of 5 December 2026. Check station notices on festival days.';
+  }
+  function altH(t) { return '<span class="alt" lang="' + (S.lang === 'kn' ? 'en' : 'kn') + '">' + esc(alt(t)) + '</span>'; }
   var optionsLang = null;
   function drawPanel() {
     // presets
@@ -307,14 +437,14 @@
     if (optionsLang !== S.lang) {
       var opts = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return nm(a).localeCompare(nm(b)); })
         .map(function (t) { return '<option value="' + t.id + '">' + esc(nm(t)) + '</option>'; }).join('');
-      $('sel-from').innerHTML = opts; $('sel-to').innerHTML = opts; optionsLang = S.lang;
+      $('sel-from').innerHTML = opts; $('sel-to').innerHTML = opts; $('sel-from').lang = $('sel-to').lang = S.lang; optionsLang = S.lang;
     }
     $('sel-from').value = S.from; $('sel-to').value = S.to;
     // numbers
     var n = steps.length; var km = steps.reduce(function (t, x) { return t + x.km; }, 0);
     var changes = Object.keys(changeIds).length;
     var legs = [];
-    steps.forEach(function (x) { var l = legs[legs.length - 1]; if (l && l.line === x.line) l.n++; else legs.push({ line: x.line, n: 1 }); });
+    steps.forEach(function (x) { var l = legs[legs.length - 1]; var t = x.t === null || x.t === undefined ? null : x.t; if (l && l.line === x.line) { l.n++; l.b = x.b; l.secs = l.secs === null || t === null ? null : l.secs + t; } else legs.push({ line: x.line, n: 1, a: x.a, b: x.b, secs: t }); });
     var f = fare(n);
     $('o-km').textContent = km.toFixed(1); $('o-stops').textContent = n; $('o-changes').textContent = changes;
     $('o-fare').textContent = n ? '₹' + f : '–';
@@ -333,6 +463,7 @@
     ['en', 'kn'].forEach(function (k) { var b = $('l-' + k); var on = S.lang === k; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); });
     var longest = (S.from === 'whitefield' && S.to === 'bommasandra') || (S.to === 'whitefield' && S.from === 'bommasandra');
     $('o-rank').textContent = longest ? 'This is the longest ride on the network.' : '';
+    $('o-last').innerHTML = n ? lastHtml(legs) : '';
     // strip
     var ids = n ? [steps[0].a].concat(steps.map(function (x) { return x.b; })) : [S.from];
     var run = 0, keys = {}, compact = ids.length > 10 && !S.full;
@@ -344,10 +475,12 @@
       var inL = k > 0 ? steps[k - 1].line : null, outL = k < n ? steps[k].line : null;
       var isChange = inL && outL && inL !== outL; var t = byId[id];
       var big = k === 0 || k === ids.length - 1 || isChange;
-      var row; var note = k === 0 && outL ? 'Board the ' + outL + ' Line' : (isChange ? 'Change to the ' + outL + ' Line' : (k === ids.length - 1 && k > 0 ? 'Get off here' : ''));
+      var dir = outL && (k === 0 || isChange) ? towards(outL, id, ids[k + 1]) : null;
+      var toward = dir ? ' towards ' + termH(byId[dir]) : '';
+      var row; var note = k === 0 && outL ? 'Board the ' + outL + ' Line' + toward : (isChange ? 'Change to the ' + outL + ' Line' + toward : (k === ids.length - 1 && k > 0 ? 'Get off here' : ''));
       row = '<li><span class="rail"><span style="background:' + (inL ? C[inL] : 'transparent') + '"></span><i class="' + (big ? 'big' : '') + '"></i><span style="background:' + (outL ? C[outL] : 'transparent') + '"></span></span>' +
-        '<span class="nm' + (big ? ' b' : '') + '">' + esc(nm(t)) + (t.ug ? '<span class="tag">underground</span>' : '') +
-        '<span class="alt" style="font-family:' + altFont() + '">' + esc(alt(t)) + '</span>' + (note ? '<span class="note">' + note + '</span>' : '') + '</span>' +
+        '<span class="nm' + (big ? ' b' : '') + '">' + nmH(t) + (t.ug ? '<span class="tag">underground</span>' : '') +
+        altH(t) + (note ? '<span class="note">' + note + '</span>' : '') + '</span>' +
         '<span class="km">' + run.toFixed(1) + '</span></li>';
       if (compact && !keys[k]) { hidden++; return; }
       if (hidden) { rows.push('<li class="gap" aria-hidden="true"><span class="rail" style="color:' + C[inL] + '"><span></span></span><span class="nm">' + hidden + (hidden > 1 ? ' stations' : ' station') + '</span></li>'); hidden = 0; }
@@ -362,10 +495,10 @@
       var t = byId[S.sel];
       var facts = [t.ug ? 'Underground station' : 'Elevated or at ground level', 'Open since ' + fmtDate(t.opened)];
       if (t.lines.length > 1) facts.push('Change here between ' + t.lines.join(' and '));
-      c.innerHTML = '<div class="card-h"><div><div class="card-n">' + esc(nm(t)) + '</div><div class="card-a" style="font-family:' + altFont() + '">' + esc(alt(t)) + '</div></div>' +
+      c.innerHTML = '<div class="card-h"><div><div class="card-n">' + nmH(t) + '</div><div class="card-a">' + altH(t) + '</div></div>' +
         '<button type="button" class="x" data-act="close" aria-label="Close station details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-        '<div class="chips">' + t.lines.map(function (l) { return '<span class="pill"><span class="dot" style="background:' + C[l] + '"></span>' + (S.lang === 'kn' ? KN[l] + ' ಮಾರ್ಗ' : l + ' Line') + '</span>'; }).join('') + '</div>' +
-        '<ul>' + facts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + crowdHtml(t.id) + trainsHtml(t.id) +
+        '<div class="chips">' + t.lines.map(function (l) { return '<span class="pill"><span class="dot" style="background:' + C[l] + '"></span>' + (S.lang === 'kn' ? '<span lang="kn">' + KN[l] + ' ಮಾರ್ಗ</span>' : l + ' Line') + '</span>'; }).join('') + '</div>' +
+        '<ul>' + facts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + nearbyHtml(t) + crowdHtml(t.id) + trainsHtml(t.id) +
         '<div class="card-b"><button type="button" class="pri" data-act="start">Start here</button><button type="button" class="sec2" data-act="end">End here</button><button type="button" class="sec2 full" data-act="tmap">Travel times from here</button></div>';
       c.hidden = false; lg.hidden = true;
     } else { c.hidden = true; lg.hidden = !!S.tmap; }
@@ -383,7 +516,7 @@
     if (!r) return '<p class="sect">Riders</p><p class="fn">No counts yet. This station opened after September 2025.</p>';
     var h = r.slice(3), mx = Math.max.apply(null, h), pk = h.indexOf(mx), bars = '';
     for (var j = 4; j < 24; j++) bars += '<i class="' + (j === pk ? 'pk' : '') + '" style="height:' + Math.max(2, h[j] / mx * 100).toFixed(0) + '%" title="' + clock(j * 60) + ': ' + h[j].toLocaleString('en-IN') + '"></i>';
-    return '<p class="sect">Riders on a typical weekday, Sept 2025</p><p class="fn" style="color:var(--ink2)">About <b>' + (Math.round(r[0] / 100) * 100).toLocaleString('en-IN') + '</b> people tap in here. Busiest hour ' + clock(pk * 60).replace(':00', '') + ' to ' + clock((pk + 1) * 60).replace(':00', '') + '.</p>' +
+    return '<p class="sect">Riders on a typical weekday, Sept 2025</p><p class="fn" style="color:var(--ink-2)">About <b>' + (Math.round(r[0] / 100) * 100).toLocaleString('en-IN') + '</b> people tap in here. Busiest hour ' + clock(pk * 60).replace(':00', '') + ' to ' + clock((pk + 1) * 60).replace(':00', '') + '.</p>' +
       '<div class="spark" role="img" aria-label="Riders by hour, busiest at ' + clock(pk * 60) + '">' + bars + '</div><div class="spark-x"><span>4 am</span><span>noon</span><span>11 pm</span></div>';
   }
   function trainsHtml(id) {
@@ -428,6 +561,9 @@
     drawRoute(); drawPanel(); commit(fitV(routeBox(a, b), 56), true);
   }
 
+  var PHONE = matchMedia('(max-width: 760px)');
+  var SMOOTH = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; };
+
   // ---------- events ----------
   $('presets').addEventListener('click', function (e) { var b = e.target.closest('[data-preset]'); if (!b) return; var p = PRESETS[+b.getAttribute('data-preset')]; go(p.a, p.b); });
   $('sel-from').addEventListener('change', function (e) { go(e.target.value, S.to); });
@@ -445,8 +581,11 @@
   $('card').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return; var a = b.getAttribute('data-act'); var id = S.sel;
     if (a === 'close') { S.sel = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); }
-    else if (a === 'start') go(id, S.to === id ? S.from : S.to);
-    else if (a === 'end') go(S.from === id ? S.to : S.from, id);
+    else if (a === 'start' || a === 'end') {
+      if (a === 'start') go(id, S.to === id ? S.from : S.to); else go(S.from === id ? S.to : S.from, id);
+      // on a phone the answer sits above the map
+      if (PHONE.matches) document.querySelector('.res').scrollIntoView({ block: 'start', behavior: SMOOTH() });
+    }
     else if (a === 'tmap') { S.tmap = id; S.sel = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); commit(fitV(all, 24), true); }
   });
   $('tmap').addEventListener('click', function (e) { if (e.target.id === 'tmap-x') { S.tmap = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); } });
@@ -461,16 +600,20 @@
   box.addEventListener('pointerdown', function (e) {
     if (e.target.closest('button, .card, a, #layers')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    ptrs.set(e.pointerId, local(e)); g = null; restart(); g.moved = false;
+    var p = local(e); p.touch = e.pointerType === 'touch';
+    ptrs.set(e.pointerId, p); g = null; restart(); g.moved = false;
   });
   box.addEventListener('pointermove', function (e) {
     if (!ptrs.has(e.pointerId) || !g) return;
-    ptrs.set(e.pointerId, local(e));
+    var was = ptrs.get(e.pointerId), np = local(e); np.touch = was.touch;
+    ptrs.set(e.pointerId, np);
     var ids = Array.from(ptrs.keys());
     if (ids.length === 1) {
       var p = ptrs.get(ids[0]), p0 = g.start.get(ids[0]); if (!p0) return;
       var dx = p.x - p0.x, dy = p.y - p0.y;
       if (!g.moved && Math.hypot(dx, dy) < 5) return;
+      // on a phone one finger scrolls the page, so the map can't trap it; two fingers move the map
+      if (p.touch) { if (Math.hypot(dx, dy) > 10) hint('Use two fingers to move the map'); return; }
       if (!g.moved) { g.moved = true; box.classList.add('dragging'); try { box.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
       live = clampV({ s: g.v0.s, x: g.v0.x + dx, y: g.v0.y + dy }); setTransform(live, false);
     } else {
@@ -493,8 +636,11 @@
   box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   box.addEventListener('dblclick', function (e) { if (e.target.closest('button, .card')) return; var p = local(e); zoomAt(p.x, p.y, 1.8, true); });
   var wheelT = null, hintT = null;
+  function hint(msg) { var h = $('hint'); if (h.textContent !== msg) h.textContent = msg; h.hidden = false; clearTimeout(hintT); hintT = setTimeout(function () { h.hidden = true; }, 1500); }
+  // stop the page scrolling while two fingers move the map
+  box.addEventListener('touchmove', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   box.addEventListener('wheel', function (e) {
-    if (!(e.ctrlKey || e.metaKey)) { var h = $('hint'); h.hidden = false; clearTimeout(hintT); hintT = setTimeout(function () { h.hidden = true; }, 1500); return; }
+    if (!(e.ctrlKey || e.metaKey)) { hint('Hold Ctrl (or ⌘) and scroll to zoom'); return; }
     e.preventDefault(); var p = local(e);
     zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0025), false);
     clearTimeout(wheelT); wheelT = setTimeout(function () { if (live) commit(live, false); }, 160);
@@ -504,6 +650,8 @@
     var id = n.getAttribute('data-id');
     if (S.tmap && id !== S.tmap) { go(S.tmap, id); return; }
     S.sel = id; drawRoute(); drawScaled(); drawPanel(); drawLabels();
+    // on a phone the station card sits under the map, so bring its top into view
+    if (PHONE.matches) $('card').scrollIntoView({ block: 'nearest', behavior: SMOOTH() });
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !S.sel && S.tmap) { S.tmap = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); return; } if (e.key === 'Escape' && S.sel) { S.sel = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); } });
 
