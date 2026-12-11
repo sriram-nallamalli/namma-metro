@@ -58,7 +58,9 @@ Network as of 14 November 2026: Purple, Green, Yellow and the first section of t
 - Ridership: BMRCL hourly gate counts from an RTI request, via [bmrcl-ridership-hourly](https://github.com/Vonter/bmrcl-ridership-hourly) (ODbL)
 - Opening dates: Wikipedia line pages
 - Fares: BMRCL's station-count fare rule (14 February 2025) and smart card terms
-- Font: [Anek Kannada](https://github.com/EkType/Anek), SIL Open Font License, served from this site
+- Fonts: [Anek Kannada](https://github.com/EkType/Anek) for headings, map labels and Kannada, and [Public Sans](https://github.com/uswds/public-sans) for body text, both SIL Open Font License, served from this site
+- Icons: [Lucide](https://github.com/lucide-icons/lucide), ISC licence, inlined in the page
+- Colours: line colours from BMRCL; text shades of each line colour worked out to a 7:1 contrast with [Leonardo](https://github.com/adobe/leonardo)
 
 ## Tools and repos
 
