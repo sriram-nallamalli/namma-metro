@@ -58,7 +58,8 @@ Network as of 14 November 2026: Purple, Green, Yellow and the first section of t
 - Ridership: BMRCL hourly gate counts from an RTI request, via [bmrcl-ridership-hourly](https://github.com/Vonter/bmrcl-ridership-hourly) (ODbL)
 - Opening dates: Wikipedia line pages
 - Fares: BMRCL's station-count fare rule (14 February 2025) and smart card terms
-- Fonts: [Anek Kannada](https://github.com/EkType/Anek) for headings, map labels and Kannada, and [Public Sans](https://github.com/uswds/public-sans) for body text, both SIL Open Font License, served from this site. The Kannada file keeps only the normal width, which halves it from 149 KB to 76 KB
+- On phones the planner puts the ride first: From and To, then the answer, then the map. Nothing but the zoom buttons sits on the map; the layer switches go above it and the key, station card and travel-time key go under it. Charts that can't shrink have their own phone drawing at 13px or more, and the long tables turn into one card per row.
+- Fonts: [Anek Kannada](https://github.com/EkType/Anek) for headings and English map labels, [Noto Sans Kannada](https://github.com/notofonts/kannada) for all Kannada text, and [Public Sans](https://github.com/uswds/public-sans) for body text, all SIL Open Font License, served from this site. Kannada moved to Noto because the cut-down Anek file had lost the glyph and rules that join a vowel sign to its letter, so words like ಮೆಟ್ರೋ and ಶ್ರೀ came apart. `npm run check` now shapes every Kannada word on the page and fails if any letter is missing from the font.
 - Icons: [Lucide](https://github.com/lucide-icons/lucide), ISC licence, inlined in the page
 - Colours: line colours from BMRCL; text shades of each line colour worked out to a 7:1 contrast with [Leonardo](https://github.com/adobe/leonardo); paper and ink neutrals from [Flexoki](https://github.com/kepano/flexoki) (MIT), so the metro lines are the only strong colours on the page
 - Diagram: where the lines meet is drawn with [Pele](https://github.com/kepano/pele) (MIT) by `tools/diagram.mjs`, straight from the station data
@@ -84,8 +85,9 @@ Then open http://localhost:8000.
 ```
 cd tools
 npm install
-npm run check     # planner in English and Kannada, map gestures, axe, links, icons, contrast, font coverage
+npm run check     # planner in English and Kannada, map gestures, axe, links, icons, contrast, font coverage, Kannada shaping, phone layout
 npm run diagram   # redraws where the lines meet, from the station data
+npm run phone     # redraws the phone versions of the hero and growth charts
 npm run basemap   # shrinks assets/basemap.svg, and refuses if the map would look any different
 npm run og        # redraws assets/og.png, the share image, from the hero
 ```

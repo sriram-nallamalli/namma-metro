@@ -163,9 +163,12 @@
   }
   function fitV(b, pad) {
     var p = pad || 48; var L = limits();
-    var s = Math.min((S.cw - 2 * p) / Math.max(40, b[2] - b[0]), (S.ch - 2 * p) / Math.max(40, b[3] - b[1]));
+    // keep the fitted area clear of the zoom buttons on the right, so end names aren't drawn under them;
+    // on a narrow map the side margins shrink to pay for it, so the ride isn't drawn any smaller
+    var cr = 56, ph = S.cw < 520 ? 20 : p;
+    var s = Math.min((S.cw - 2 * ph - cr) / Math.max(40, b[2] - b[0]), (S.ch - 2 * p) / Math.max(40, b[3] - b[1]));
     s = Math.max(L.min, Math.min(L.max, s));
-    return clampV({ s: s, x: S.cw / 2 - s * (b[0] + b[2]) / 2, y: S.ch / 2 - s * (b[1] + b[3]) / 2 });
+    return clampV({ s: s, x: (S.cw - cr) / 2 - s * (b[0] + b[2]) / 2, y: S.ch / 2 - s * (b[1] + b[3]) / 2 });
   }
   function routeBox(a, b) {
     var st = route(a, b); var ids = st.length ? [st[0].a].concat(st.map(function (x) { return x.b; })) : [a];
@@ -257,6 +260,20 @@
       c.setAttribute('r', dotR(id) / s); c.setAttribute('stroke-width', (end ? 3 : ix ? 2.2 : 1.4) / s);
     });
   }
+  // width of a label in screen pixels: measured with the real font where the browser can, estimated where it can't
+  var mctx = null, mcache = {};
+  function textW(t, fs, wt, font, guess) {
+    if (!t) return 0;
+    var k = wt + '|' + font + '|' + t;
+    if (mcache[k] == null) {
+      if (mctx === null) { try { mctx = typeof OffscreenCanvas !== 'undefined' && new OffscreenCanvas(1, 1).getContext('2d') || false; } catch (e) { mctx = false; } }
+      var m = mctx ? (mctx.font = wt + ' 100px ' + font, mctx.measureText(t).width / 100) : 0;
+      mcache[k] = m > 0 ? m : t.length * guess;
+    }
+    return mcache[k] * fs;
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { mcache = {}; if (S.cw) drawLabels(); });
+
   function drawLabels() {
     var s = S.v.s, v = S.v;
     var ux0 = -v.x / s, uy0 = -v.y / s, ux1 = (S.cw - v.x) / s, uy1 = (S.ch - v.y) / s;
@@ -275,7 +292,7 @@
     vis.sort(function (a, b) { return rank(a) - rank(b); });
     var kn = S.lang === 'kn'; var cwf = kn ? 0.74 : 0.52;
     var frag = document.createDocumentFragment();
-    var font = "'Anek Kannada', system-ui, sans-serif";
+    var font = kn ? "'Noto Sans Kannada', system-ui, sans-serif" : "'Anek Kannada', 'Noto Sans Kannada', system-ui, sans-serif";
     // Name each line on the map once, beside a stretch where no other line runs close by. Placed after the ends and
     // interchanges are named and before the other stations, so a line name wins over a minor station name.
     var tagsDone = false;
@@ -314,7 +331,7 @@
       var rk = rank(t), end = rk === 0, fs = end ? 14 : rk <= 3 ? 12.5 : 12;
       if (rk > 3 && !tagsDone) placeTags();
       var text = kn ? t.knShort : t.short; var mins = TT && t.id !== S.tmap ? ' ' + TT[t.id] + ' min' : '';
-      var w = px((text.length + mins.length * 0.9) * fs * cwf * (rk <= 3 ? 1.05 : 1)), hg = px(fs * 1.15), r = px(dotR(t.id) + 4);
+      var w = px(textW(text, fs, end ? 700 : rk <= 3 ? 600 : 400, font, cwf) + textW(mins, fs, 700, font, 0.47) + 3), hg = px(fs * 1.15), r = px(dotR(t.id) + 4);
       var cand = [[r, hg * 0.35, 'start'], [-r, hg * 0.35, 'end'], [r * 0.75, -r * 0.75, 'start'], [-r * 0.75, -r * 0.75, 'end'], [r * 0.75, r * 0.75 + hg * 0.7, 'start'], [-r * 0.75, r * 0.75 + hg * 0.7, 'end'], [0, -r - px(2), 'middle'], [0, r + hg * 0.85, 'middle']];
       var best = null;
       cand.forEach(function (c, k) {
@@ -544,6 +561,9 @@
     drawRoute(); drawPanel(); commit(fitV(routeBox(a, b), 56), true);
   }
 
+  var PHONE = matchMedia('(max-width: 760px)');
+  var SMOOTH = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; };
+
   // ---------- events ----------
   $('presets').addEventListener('click', function (e) { var b = e.target.closest('[data-preset]'); if (!b) return; var p = PRESETS[+b.getAttribute('data-preset')]; go(p.a, p.b); });
   $('sel-from').addEventListener('change', function (e) { go(e.target.value, S.to); });
@@ -561,8 +581,11 @@
   $('card').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return; var a = b.getAttribute('data-act'); var id = S.sel;
     if (a === 'close') { S.sel = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); }
-    else if (a === 'start') go(id, S.to === id ? S.from : S.to);
-    else if (a === 'end') go(S.from === id ? S.to : S.from, id);
+    else if (a === 'start' || a === 'end') {
+      if (a === 'start') go(id, S.to === id ? S.from : S.to); else go(S.from === id ? S.to : S.from, id);
+      // on a phone the answer sits above the map
+      if (PHONE.matches) document.querySelector('.res').scrollIntoView({ block: 'start', behavior: SMOOTH() });
+    }
     else if (a === 'tmap') { S.tmap = id; S.sel = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); commit(fitV(all, 24), true); }
   });
   $('tmap').addEventListener('click', function (e) { if (e.target.id === 'tmap-x') { S.tmap = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); } });
@@ -627,6 +650,8 @@
     var id = n.getAttribute('data-id');
     if (S.tmap && id !== S.tmap) { go(S.tmap, id); return; }
     S.sel = id; drawRoute(); drawScaled(); drawPanel(); drawLabels();
+    // on a phone the station card sits under the map, so bring its top into view
+    if (PHONE.matches) $('card').scrollIntoView({ block: 'nearest', behavior: SMOOTH() });
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !S.sel && S.tmap) { S.tmap = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); return; } if (e.key === 'Escape' && S.sel) { S.sel = null; drawRoute(); drawScaled(); drawPanel(); drawLabels(); } });
 

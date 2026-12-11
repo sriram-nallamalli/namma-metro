@@ -32,7 +32,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
 <g font-family="OG Public Sans" font-size="21" text-anchor="end">
 <text x="1144" y="86" font-weight="600" fill="${ink.fg}">45 stations</text>
 <text x="1144" y="118" font-weight="400" fill="${ink.soft}">2 changes</text>
-<text x="1144" y="150" font-weight="400" fill="${ink.soft}"><tspan font-family="OG Anek Kannada" font-weight="400">₹</tspan>90 token</text>
+<text x="1144" y="150" font-weight="400" fill="${ink.soft}"><tspan font-family="OG Noto Kannada" font-weight="400">₹</tspan>90 token</text>
 </g>
 ${strip}
 </svg>`;

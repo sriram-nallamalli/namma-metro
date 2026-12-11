@@ -133,6 +133,20 @@ ok(missingGlyphs.length === 0, `each font has every character its unicode-range 
 const kn = [...used].filter(c => /[\u0C80-\u0CFF]/.test(c));
 ok(kn.every(c => faces.some(f => f.font.hasGlyphForCodePoint(c.codePointAt(0)))), `every Kannada letter used has a font (${kn.length} letters)`);
 
+// Kannada words must shape: a cut-down font once lost the length mark and its joining rules, so ಮೆಟ್ರೋ fell apart
+const knFace = faces.find(f => f.ranges.some(([a, b]) => a <= 0x0C95 && 0x0C95 <= b));
+const knWords = [...new Set((readFileSync(root + 'index.html', 'utf8') + readFileSync(root + 'assets/data.js', 'utf8') + readFileSync(root + 'assets/app.js', 'utf8')).match(/[ಀ-೿‌‍]+/g) || [])];
+const broken = knWords.filter(t => knFace.font.layout(t).glyphs.some(g => g.id === 0));
+ok(knWords.length > 100 && broken.length === 0, `every Kannada word shapes with no missing glyph (${broken.slice(0, 4).join(', ') || knWords.length + ' words'})`);
+ok(['blws', 'psts', 'abvs', 'akhn', 'rphf'].every(t => knFace.font.GSUB.featureList.some(x => x.tag === t)), 'the Kannada font keeps its joining rules');
+
+// phones: nothing but the zoom buttons laid over the map, charts drawn at phone size, tables keep their meaning as cards
+const page = new JSDOM(readFileSync(root + 'index.html', 'utf8')).window.document;
+ok(['card', 'legend', 'layers', 'tmap'].every(id => !page.getElementById('mapbox').contains(page.getElementById(id))), 'station card, legend, layer switches and travel-time key sit outside the map, so a phone can show them under it');
+ok(page.querySelectorAll('header .nar svg, #crowds .nar svg, #growth .nar svg').length === 3, 'the hero, busy-hours and growth charts each have a phone drawing');
+ok(/\.chart\{margin:28px 0 0/.test(css), 'charts lose the browser\'s default 40px side margins on figures');
+ok([...page.querySelectorAll('table.rt')].every(t => t.getAttribute('role') === 'table' && t.querySelectorAll('td[role="cell"]').length === t.querySelectorAll('td').length), 'tables keep table roles when a phone shows each row as a card');
+
 dom.window.close();
 console.log(fails.length ? `\n${fails.length} failed` : '\nall checks passed');
 process.exit(fails.length ? 1 : 0);

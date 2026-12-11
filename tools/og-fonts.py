@@ -26,7 +26,7 @@ jobs = [
 ] + [
     ("anek-latin.woff2", "OG Anek Display", {"wght": 760, "wdth": 76}),
 ] + [
-    ("anek-kannada.woff2", "OG Anek Kannada", {"wght": 400}),  # for the rupee sign, which only this file has
+    ("noto-sans-kannada.woff2", "OG Noto Kannada", {"wght": 400}),  # for the rupee sign, which Anek and Public Sans lack
 ] + [
     ("public-sans-latin.woff2", "OG Public Sans", {"wght": w}) for w in (400, 650)
 ]
@@ -52,7 +52,7 @@ print("fonts written to", out)
 # the Kannada line over the headline, as one SVG path in pixels at 30px, origin on the baseline
 html = (here.parent / "index.html").read_text(encoding="utf-8")
 line = re.search(r'<p class="kn-line" lang="kn">([^<]*)</p>', html).group(1)
-kn = instancer.instantiateVariableFont(TTFont(src / "anek-kannada.woff2"), {"wght": 500})
+kn = instancer.instantiateVariableFont(TTFont(src / "noto-sans-kannada.woff2"), {"wght": 500})
 kn.flavor = None
 buf = io.BytesIO(); kn.save(buf)
 hbfont = hb.Font(hb.Face(buf.getvalue()))
